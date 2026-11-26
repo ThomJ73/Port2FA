@@ -136,9 +136,9 @@ namespace Port2FA.Core
             {
                 try
                 {
-                    if (!(bool)pol.FirewallEnabled(profiles[i]))
+                    if (!(bool)pol.FirewallEnabled[profiles[i]])
                         res.Add("Die Windows-Firewall ist im Profil " + names[i] + " AUS.");
-                    else if ((int)pol.DefaultInboundAction(profiles[i]) == ActionAllow)
+                    else if ((int)pol.DefaultInboundAction[profiles[i]] == ActionAllow)
                         res.Add("Im Profil " + names[i] + " ist eingehender Verkehr standardmäßig ERLAUBT.");
                 }
                 catch { }

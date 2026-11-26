@@ -111,6 +111,35 @@ namespace Port2FA.Core
             }
         }
 
+        private static void BackupLegacyFile(string path)
+        {
+            try
+            {
+                var bak = path + ".v1." + DateTime.UtcNow.ToString("yyyyMMddHHmmss") + ".bak";
+                File.Copy(path, bak, true);
+            }
+            catch { }
+        }
+
+        private static Port2FASettings TryMigrateLegacySettings(string path)
+        {
+            var s = Port2FASettings.CreateDefault();
+            try
+            {
+                var doc = new XmlDocument { XmlResolver = null };
+                using (var xr = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit }))
+                    doc.Load(xr);
+                var spNode = doc.SelectSingleNode("/DocumentElement/Settings/ServicePort");
+                if (spNode != null && int.TryParse(spNode.InnerText.Trim(), out int sp) && sp >= 1 && sp <= 65535)
+                    s.ServicePort = sp;
+                var mpNode = doc.SelectSingleNode("/DocumentElement/Settings/ManagedPort");
+                if (mpNode != null && PortSpec.IsValid(mpNode.InnerText.Trim()))
+                    s.Gates[0].Ports = PortSpec.Normalize(mpNode.InnerText.Trim());
+            }
+            catch { }
+            return s;
+        }
+
         private Port2FASettings ReadSettingsNoLock()
         {
             if (!File.Exists(SettingsPath))
@@ -119,21 +148,41 @@ namespace Port2FA.Core
                 WriteAtomic(SettingsPath, fs => _settingsXml.Serialize(fs, d));
                 return d;
             }
-            using (var fs = new FileStream(SettingsPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (var xr = XmlReader.Create(fs, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit }))
+            try
             {
-                return (Port2FASettings)_settingsXml.Deserialize(xr);
+                using (var fs = new FileStream(SettingsPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (var xr = XmlReader.Create(fs, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit }))
+                {
+                    return (Port2FASettings)_settingsXml.Deserialize(xr);
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                var migrated = TryMigrateLegacySettings(SettingsPath);
+                BackupLegacyFile(SettingsPath);
+                WriteAtomic(SettingsPath, fs => _settingsXml.Serialize(fs, migrated));
+                return migrated;
             }
         }
 
         private List<Lease> ReadLeasesNoLock()
         {
             if (!File.Exists(LeasesPath)) return new List<Lease>();
-            using (var fs = new FileStream(LeasesPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (var xr = XmlReader.Create(fs, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit }))
+            try
             {
-                var db = (LeaseDb)_leasesXml.Deserialize(xr);
-                return db.Leases ?? new List<Lease>();
+                using (var fs = new FileStream(LeasesPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (var xr = XmlReader.Create(fs, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit }))
+                {
+                    var db = (LeaseDb)_leasesXml.Deserialize(xr);
+                    return db.Leases ?? new List<Lease>();
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                BackupLegacyFile(LeasesPath);
+                var empty = new LeaseDb();
+                WriteAtomic(LeasesPath, fs => _leasesXml.Serialize(fs, empty));
+                return empty.Leases;
             }
         }
 

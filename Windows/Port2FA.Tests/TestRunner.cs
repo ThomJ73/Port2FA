@@ -40,6 +40,7 @@ namespace Port2FA.Tests
             Run("Manager-Änderungen im laufenden Betrieb", TestLiveChanges);
             Run("Geheimnisse nicht im Klartext", TestNoPlaintext);
             Run("Parallele Dateizugriffe", TestConcurrency);
+            Run("v1-XML-Migration", TestLegacyV1Migration);
             Run("UDP-Ende-zu-Ende (Loopback)", TestUdpEndToEnd);
             Console.WriteLine();
             Console.WriteLine("Bestanden: {0}  Fehlgeschlagen: {1}", _passed, _failed);
@@ -349,6 +350,20 @@ namespace Port2FA.Tests
             var list = store.LoadLeases();
             Check(list.Count == 60, "alle 60 Leases vorhanden, gefunden: " + list.Count);
             Check(list.Select(l => l.Id).Distinct().Count() == 60, "alle Ids eindeutig");
+        }
+
+        private static void TestLegacyV1Migration()
+        {
+            var store = TempStore();
+            File.WriteAllText(store.SettingsPath, "<?xml version=\"1.0\" standalone=\"yes\"?><DocumentElement><Settings><ManagedPort>3399,443</ManagedPort><ServicePort>3400</ServicePort></Settings></DocumentElement>");
+            File.WriteAllText(store.LeasesPath, "<?xml version=\"1.0\" standalone=\"yes\"?><DocumentElement><Leases><ID>1</ID><Name>Alt</Name><Passwort>1234</Passwort></Leases></DocumentElement>");
+            var s = store.LoadSettings();
+            var l = store.LoadLeases();
+            Check(s.ServicePort == 3400, "v1 ServicePort übernommen, war: " + s.ServicePort);
+            Check(s.Gates.Count == 1 && s.Gates[0].Ports == "3399,443", "v1 ManagedPort übernommen, war: " + (s.Gates.Count > 0 ? s.Gates[0].Ports : "-"));
+            Check(l.Count == 0, "v1 Leases leer gestartet");
+            Check(Directory.GetFiles(store.Directory, "Settings.xml.v1.*.bak").Length == 1, "v1 Settings gesichert");
+            Check(Directory.GetFiles(store.Directory, "Leases.xml.v1.*.bak").Length == 1, "v1 Leases gesichert");
         }
 
         private static void TestUdpEndToEnd()
