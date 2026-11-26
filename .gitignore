@@ -1,0 +1,27 @@
+# Build-Ausgaben
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+
+# macOS / Xcode
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Archive und Sicherungen (liegen separat)
+*.zip
+*.msi
+*.app/
+_legacy_v1/
+Port2FAClient 20*/
+
+# Laufzeitdaten (enthalten Geheimnisse) - niemals einchecken
+Leases.xml
+Settings.xml
+Client.xml
+*.p2fa
+__pycache__/

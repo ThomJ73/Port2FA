@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Port2FA.Core
+{
+    public interface IFirewallApplier
+    {
+        void ApplyRule(string name, string ports, string protocol, string remoteAddresses, string description);
+        void RemoveRule(string name);
+        List<string> ListManagedRuleNames();
+    }
+
+    public class RuleState
+    {
+        public string Ports;
+        public string Protocol;
+        public string RemoteAddresses;
+    }
+
+    public class MemoryFirewall : IFirewallApplier
+    {
+        public readonly Dictionary<string, RuleState> Rules = new Dictionary<string, RuleState>(StringComparer.OrdinalIgnoreCase);
+        public bool FailNext = false;
+
+        public void ApplyRule(string name, string ports, string protocol, string remoteAddresses, string description)
+        {
+            if (FailNext)
+            {
+                FailNext = false;
+                throw new InvalidOperationException("Firewall-Fehler (simuliert)");
+            }
+            Rules[name] = new RuleState { Ports = ports, Protocol = protocol, RemoteAddresses = remoteAddresses };
+        }
+
+        public void RemoveRule(string name) => Rules.Remove(name);
+
+        public List<string> ListManagedRuleNames() =>
+            Rules.Keys.Where(k => k.StartsWith("!Port2FA_", StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    /// <summary>Windows-Firewall über COM HNetCfg.FwPolicy2 (erfordert Administratorrechte).</summary>
+    public class WindowsFirewall : IFirewallApplier
+    {
+        private const int ActionAllow = 1;
+        private const int DirIn = 1;
+        private const int ProfilesAll = 0x7FFFFFFF;
+
+        private static dynamic Policy() => Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2"));
+        private static dynamic NewRule() => Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FWRule"));
+
+        public void ApplyRule(string name, string ports, string protocol, string remoteAddresses, string description)
+        {
+            dynamic pol = Policy();
+            dynamic rules = pol.Rules;
+            dynamic rule = null;
+            try { rule = rules.Item(name); }
+            catch { rule = null; }
+
+            bool isNew = rule == null;
+            if (isNew) rule = NewRule();
+
+            if (isNew)
+            {
+                rule.Name = name;
+                rule.Direction = DirIn;
+                rule.Action = ActionAllow;
+                rule.Grouping = "Port2FA";
+            }
+            rule.Description = description;
+            rule.Protocol = string.Equals(protocol, "UDP", StringComparison.OrdinalIgnoreCase) ? 17 : 6;
+            rule.LocalPorts = ports;
+            rule.RemoteAddresses = remoteAddresses;
+            rule.Profiles = ProfilesAll;
+            rule.Enabled = true;
+            if (isNew) rules.Add(rule);
+        }
+
+        public void RemoveRule(string name)
+        {
+            try { Policy().Rules.Remove(name); }
+            catch { }
+        }
+
+        public List<string> ListManagedRuleNames()
+        {
+            var res = new List<string>();
+            foreach (dynamic r in Policy().Rules)
+            {
+                string n = r.Name as string;
+                if (n != null && n.StartsWith("!Port2FA_", StringComparison.OrdinalIgnoreCase))
+                    res.Add(n);
+            }
+            return res;
+        }
+
+        public List<string> FindExposingRules(IEnumerable<Gate> gates)
+        {
+            var res = new List<string>();
+            dynamic rules = Policy().Rules;
+            foreach (dynamic r in rules)
+            {
+                try
+                {
+                    string n = r.Name as string;
+                    if (n == null || n.StartsWith("!Port2FA_", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!(bool)r.Enabled || (int)r.Direction != DirIn || (int)r.Action != ActionAllow) continue;
+                    string remote = r.RemoteAddresses == null ? "*" : (string)r.RemoteAddresses;
+                    if (remote.Trim() != "*") continue;
+                    string lp = r.LocalPorts == null ? "*" : (string)r.LocalPorts;
+                    bool hasProgram = !string.IsNullOrEmpty(r.ApplicationName as string) || !string.IsNullOrEmpty(r.ServiceName as string);
+                    if (lp.Trim() == "*" && hasProgram) continue;
+                    int proto = (int)r.Protocol;
+                    foreach (var g in gates)
+                    {
+                        int gp = g.Protocol == "UDP" ? 17 : 6;
+                        if ((proto == 256 || proto == gp) && PortSpec.Overlaps(g.Ports, lp))
+                        {
+                            res.Add(n + "  (Gate " + g.Name + ", Ports " + lp + ")");
+                            break;
+                        }
+                    }
+                }
+                catch { }
+            }
+            return res;
+        }
+
+        public List<string> ProfileWarnings()
+        {
+            var res = new List<string>();
+            dynamic pol = Policy();
+            int[] profiles = { 1, 2, 4 };
+            string[] names = { "Domäne", "Privat", "Öffentlich" };
+            for (int i = 0; i <= 2; i++)
+            {
+                try
+                {
+                    if (!(bool)pol.FirewallEnabled(profiles[i]))
+                        res.Add("Die Windows-Firewall ist im Profil " + names[i] + " AUS.");
+                    else if ((int)pol.DefaultInboundAction(profiles[i]) == ActionAllow)
+                        res.Add("Im Profil " + names[i] + " ist eingehender Verkehr standardmäßig ERLAUBT.");
+                }
+                catch { }
+            }
+            return res;
+        }
+    }
+}

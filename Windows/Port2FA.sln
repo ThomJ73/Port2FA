@@ -1,0 +1,46 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Port2FA.Core", "Port2FA.Core\Port2FA.Core.csproj", "{3F143620-B6E1-466E-BA35-3F76053FA8BB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Port2FA.Service", "Port2FA.Service\Port2FA.Service.csproj", "{7CE4E509-E21D-4FFB-9F05-F78EB5046639}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Port2FA.Manager", "Port2FA.Manager\Port2FA.Manager.csproj", "{B80353D5-E7A6-40CB-82EE-20CCC47C10C2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Port2FA.Client", "Port2FA.Client\Port2FA.Client.csproj", "{C3D9B7B1-A536-4F9D-BD20-BB2E48AB8F9B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Port2FA.Tests", "Port2FA.Tests\Port2FA.Tests.csproj", "{80C8795B-CB8F-416A-AB7E-7D6286D4990D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3F143620-B6E1-466E-BA35-3F76053FA8BB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F143620-B6E1-466E-BA35-3F76053FA8BB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F143620-B6E1-466E-BA35-3F76053FA8BB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F143620-B6E1-466E-BA35-3F76053FA8BB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7CE4E509-E21D-4FFB-9F05-F78EB5046639}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7CE4E509-E21D-4FFB-9F05-F78EB5046639}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7CE4E509-E21D-4FFB-9F05-F78EB5046639}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7CE4E509-E21D-4FFB-9F05-F78EB5046639}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B80353D5-E7A6-40CB-82EE-20CCC47C10C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B80353D5-E7A6-40CB-82EE-20CCC47C10C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B80353D5-E7A6-40CB-82EE-20CCC47C10C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B80353D5-E7A6-40CB-82EE-20CCC47C10C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3D9B7B1-A536-4F9D-BD20-BB2E48AB8F9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3D9B7B1-A536-4F9D-BD20-BB2E48AB8F9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3D9B7B1-A536-4F9D-BD20-BB2E48AB8F9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3D9B7B1-A536-4F9D-BD20-BB2E48AB8F9B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80C8795B-CB8F-416A-AB7E-7D6286D4990D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80C8795B-CB8F-416A-AB7E-7D6286D4990D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80C8795B-CB8F-416A-AB7E-7D6286D4990D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80C8795B-CB8F-416A-AB7E-7D6286D4990D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

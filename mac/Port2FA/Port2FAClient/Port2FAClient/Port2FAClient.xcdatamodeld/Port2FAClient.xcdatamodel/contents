@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="19206" systemVersion="21A5552a" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="Leases" representedClassName=".Leases" syncable="YES" codeGenerationType="class">
+        <attribute name="lease_id" optional="YES" attributeType="String" defaultValueString="0001"/>
+        <attribute name="lease_leasedate" optional="YES" attributeType="String"/>
+        <attribute name="lease_name" optional="YES" attributeType="String" defaultValueString="Test"/>
+        <attribute name="lease_passwort" optional="YES" attributeType="String" defaultValueString="1234"/>
+        <attribute name="lease_port" optional="YES" attributeType="String" defaultValueString="3390"/>
+        <attribute name="lease_server" optional="YES" attributeType="String" defaultValueString="127.0.0.1"/>
+    </entity>
+    <elements>
+        <element name="Leases" positionX="-63" positionY="-18" width="128" height="119"/>
+    </elements>
+</model>

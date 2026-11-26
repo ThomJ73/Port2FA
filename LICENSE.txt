@@ -1,0 +1,45 @@
+Port2FA – Nutzungsbedingungen, Haftungsausschluss & Pay-what-you-want
+
+1. HAFTUNGSAUSSCHLUSS / ALLEINIGE VERANTWORTUNG DES NUTZERS
+Diese Software („Port2FA“) wird „WIE BESEHEN“ („AS IS“) und ohne jegliche
+ausdrückliche oder stillschweigende Gewährleistung zur Verfügung gestellt,
+einschließlich – aber nicht beschränkt auf – Zusicherungen hinsichtlich
+Marktgängigkeit, Eignung für einen bestimmten Zweck, Fehlerfreiheit oder
+Sicherheit.
+
+DIE GESAMTE VERANTWORTUNG UND DAS VOLLE RISIKO FÜR INSTALLATION, KONFIGURATION,
+BETRIEB UND EINSATZ DIESER SOFTWARE LIEGEN AUSSCHLIESSLICH BEIM NUTZER.
+
+Dies gilt insbesondere für:
+- Änderungen an der Windows-Firewall und Netzwerkkonfiguration,
+- eine mögliche Aussperrung (Lockout) vom eigenen Server oder Dienst,
+- Sicherheitsvorfälle, unbefugte Zugriffe, Datenverlust, Systemausfälle oder
+  Betriebsunterbrechungen,
+- direkte, indirekte, zufällige oder Folgeschäden sowie entgangenen Gewinn.
+
+In keinem Fall haften der Autor oder Mitwirkende für Schäden oder Ansprüche
+jeglicher Art, die aus oder im Zusammenhang mit der Nutzung oder Unmöglichkeit
+der Nutzung dieser Software entstehen. Mit der Installation oder Nutzung
+akzeptieren Sie diese Bedingungen vollständig.
+
+2. PAY-WHAT-YOU-WANT / SPENDENHINWEIS (BUSINESS-EINSATZ)
+Port2FA ist ein Pay-what-you-want-Projekt. Sie dürfen die Software frei nutzen.
+Wenn Sie Port2FA im geschäftlichen Umfeld (Business) einsetzen, bitten wir Sie
+fairerweise um eine Spende von 100 USD pro gesichertem Server an das folgende
+PayPal-Konto:
+
+    PayPal: thomj@hotmail.ch
+
+------------------------------------------------------------------------------
+ENGLISH SUMMARY (DISCLAIMER & PAY-WHAT-YOU-WANT)
+
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. THE ENTIRE RISK AND SOLE RESPONSIBILITY FOR INSTALLATION,
+CONFIGURATION, FIREWALL CHANGES, SERVER LOCKOUT, SECURITY, DATA LOSS, OR ANY
+DAMAGES ARISING FROM THE USE OF THIS SOFTWARE RESTS SOLELY WITH THE USER.
+IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES,
+OR OTHER LIABILITY.
+
+Port2FA is a pay-what-you-want project. If you use Port2FA in a business
+environment, please consider donating $100 USD per secured server via PayPal:
+thomj@hotmail.ch
