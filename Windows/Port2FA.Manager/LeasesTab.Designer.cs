@@ -82,7 +82,7 @@ namespace Port2FA.Manager
             this.btnNew.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnNew.Size = new System.Drawing.Size(110, 27);
             this.btnNew.TabIndex = 0;
-            this.btnNew.Text = "Neuer Zugang";
+            this.btnNew.Text = "New Access";
             this.btnNew.UseVisualStyleBackColor = true;
             this.btnNew.Click += new System.EventHandler(this.btnNew_Click);
             // 
@@ -96,7 +96,7 @@ namespace Port2FA.Manager
             this.btnEdit.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnEdit.Size = new System.Drawing.Size(90, 27);
             this.btnEdit.TabIndex = 1;
-            this.btnEdit.Text = "Bearbeiten";
+            this.btnEdit.Text = "Edit";
             this.btnEdit.UseVisualStyleBackColor = true;
             this.btnEdit.Click += new System.EventHandler(this.btnEdit_Click);
             // 
@@ -110,7 +110,7 @@ namespace Port2FA.Manager
             this.btnRevoke.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnRevoke.Size = new System.Drawing.Size(165, 27);
             this.btnRevoke.TabIndex = 2;
-            this.btnRevoke.Text = "Freischaltung entziehen";
+            this.btnRevoke.Text = "Revoke Access";
             this.btnRevoke.UseVisualStyleBackColor = true;
             this.btnRevoke.Click += new System.EventHandler(this.btnRevoke_Click);
             // 
@@ -124,7 +124,7 @@ namespace Port2FA.Manager
             this.btnRegen.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnRegen.Size = new System.Drawing.Size(130, 27);
             this.btnRegen.TabIndex = 3;
-            this.btnRegen.Text = "Neu bereitstellen";
+            this.btnRegen.Text = "Re-provision";
             this.btnRegen.UseVisualStyleBackColor = true;
             this.btnRegen.Click += new System.EventHandler(this.btnRegen_Click);
             // 
@@ -138,7 +138,7 @@ namespace Port2FA.Manager
             this.btnDelete.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnDelete.Size = new System.Drawing.Size(75, 27);
             this.btnDelete.TabIndex = 4;
-            this.btnDelete.Text = "Löschen";
+            this.btnDelete.Text = "Delete";
             this.btnDelete.UseVisualStyleBackColor = true;
             this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
             // 
@@ -193,7 +193,7 @@ namespace Port2FA.Manager
             // colAktiv
             // 
             this.colAktiv.FillWeight = 45F;
-            this.colAktiv.HeaderText = "Aktiv";
+            this.colAktiv.HeaderText = "Active";
             this.colAktiv.MinimumWidth = 40;
             this.colAktiv.Name = "Aktiv";
             this.colAktiv.ReadOnly = true;
@@ -211,7 +211,7 @@ namespace Port2FA.Manager
             // colIp
             // 
             this.colIp.FillWeight = 170F;
-            this.colIp.HeaderText = "Freigeschaltete IP";
+            this.colIp.HeaderText = "Allowed IP";
             this.colIp.MinimumWidth = 40;
             this.colIp.Name = "Ip";
             this.colIp.ReadOnly = true;
@@ -220,7 +220,7 @@ namespace Port2FA.Manager
             // colLastSeen
             // 
             this.colLastSeen.FillWeight = 140F;
-            this.colLastSeen.HeaderText = "Zuletzt gesehen";
+            this.colLastSeen.HeaderText = "Last Seen";
             this.colLastSeen.MinimumWidth = 40;
             this.colLastSeen.Name = "LastSeen";
             this.colLastSeen.ReadOnly = true;
@@ -229,7 +229,7 @@ namespace Port2FA.Manager
             // colKnocks
             // 
             this.colKnocks.FillWeight = 80F;
-            this.colKnocks.HeaderText = "Anzahl Klopfen";
+            this.colKnocks.HeaderText = "Knocks";
             this.colKnocks.MinimumWidth = 40;
             this.colKnocks.Name = "Knocks";
             this.colKnocks.ReadOnly = true;
@@ -238,7 +238,7 @@ namespace Port2FA.Manager
             // colIpChanges
             // 
             this.colIpChanges.FillWeight = 90F;
-            this.colIpChanges.HeaderText = "Anzahl IP-Wechsel";
+            this.colIpChanges.HeaderText = "IP Changes";
             this.colIpChanges.MinimumWidth = 40;
             this.colIpChanges.Name = "IpChanges";
             this.colIpChanges.ReadOnly = true;

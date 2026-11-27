@@ -42,7 +42,7 @@ jobs:
             "- **Port2FAClient.msi**: Windows-Client Port2FAClient (inkl. .p2fa-Dateizuordnung)",
             "",
             "**Haftungsausschluss:** Nutzung auf eigene Verantwortung (siehe LICENSE.txt).",
-            "**Pay-what-you-want:** Bei Business-Einsatz bitten wir um eine Spende von 100 `$ pro gesichertem Server an PayPal thomj@hotmail.ch."
+            "**Pay-what-you-want:** Bei Business-Einsatz bitten wir um eine Spende von 100 `$ pro gesichertem Server über PayPal (https://paypal.me/thomj73) oder GitHub Sponsors (https://github.com/sponsors/ThomJ73)."
           ) -join "`n"
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {

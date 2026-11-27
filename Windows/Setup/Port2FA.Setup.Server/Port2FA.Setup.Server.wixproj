@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputName>Port2FAServer</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
-    <Cultures>de-DE</Cultures>
+    <Cultures>en-US</Cultures>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />

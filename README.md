@@ -28,7 +28,7 @@ Port2FA hält beliebige Ports (RDP, Web, Datenbank …) per **Windows-Firewall g
 
 > **Haftungsausschluss:** Diese Software wird „wie besehen“ ohne jegliche Gewährleistung bereitgestellt. Die gesamte Verantwortung und das volle Risiko für Installation, Firewall-Konfiguration, mögliche Aussperrungen (Lockout), Sicherheit oder Schäden liegen ausschließlich beim Nutzer. Vollständiger Text: [LICENSE.txt](LICENSE.txt).
 
-**Pay-what-you-want:** Port2FA darf frei genutzt werden. Wenn du Port2FA im geschäftlichen Umfeld (Business) einsetzt, bitten wir um eine Spende von **100 $ pro gesichertem Server** an das PayPal-Konto **`thomj@hotmail.ch`**.
+**Pay-what-you-want:** Port2FA darf frei genutzt werden. Wenn du Port2FA im geschäftlichen Umfeld (Business) einsetzt, bitten wir um eine Spende von **100 $ pro gesichertem Server** über [PayPal (paypal.me/thomj73)](https://paypal.me/thomj73) oder [GitHub Sponsors](https://github.com/sponsors/ThomJ73).
 
 ## Installation auf dem Server
 
@@ -42,7 +42,7 @@ Port2FA hält beliebige Ports (RDP, Web, Datenbank …) per **Windows-Firewall g
 4. `Port2FAManager.exe` starten (als Administrator):
    - Tab **Gates & Server:** Klopf-Port (UDP, Standard 3390), **Servername/IP für Clients** eintragen, Gates anlegen. Das Standard-Gate `RDP` (3389) ist schon da.
    - Tab **Zugänge:** „Neuer Zugang" erzeugt einen **Link** `p2fa2://…`. Er enthält das Geheimnis, wird **nur einmal** gezeigt und nur über einen sicheren Kanal weitergegeben.
-5. Auf dem Router/der Cloud-Firewall den Klopf-Port (UDP) zum Server weiterleiten. Der Dienst legt die Windows-Firewall-Regeln selbst an (`!Port2FA_Service`, `!Port2FA_Gate_<Name>`).
+5. Auf dem Router/der Cloud-Firewall den Klopf-Port (UDP) zum Server weiterleiten. Der Dienst legt die Windows-Firewall-Regeln selbst an (`!Port2FA_Service`, `!Port2FA_<Name>`, Standard: `!Port2FA_ControlledPorts`).
 
 Änderungen im Manager übernimmt der Dienst nach ca. 2 Sekunden. Ein Neustart ist nie nötig. Beim Beenden des Dienstes bleiben die Regeln bestehen (geschlossen = sicher). `Port2FAService.exe /removerules` löscht alle Port2FA-Regeln.
 

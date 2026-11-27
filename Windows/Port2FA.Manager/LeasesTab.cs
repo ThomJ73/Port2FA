@@ -13,6 +13,9 @@ namespace Port2FA.Manager
         private ConfigStore _store;
         private string _lastStamp = null;
         private bool _refreshing;
+        private List<Lease> _lastLeases;
+        private DateTime _lastRefreshTime;
+        private string _lastErrorMessage;
 
         public LeasesTab()
         {
@@ -30,11 +33,49 @@ namespace Port2FA.Manager
             UpdateButtons();
         }
 
+        public void ApplyLanguage()
+        {
+            btnNew.Text = I18n.T("New Access", "Neuer Zugang");
+            btnEdit.Text = I18n.T("Edit", "Bearbeiten");
+            btnRevoke.Text = I18n.T("Revoke Access", "Freischaltung entziehen");
+            btnRegen.Text = I18n.T("Re-provision", "Neu bereitstellen");
+            btnDelete.Text = I18n.T("Delete", "Löschen");
+            colId.HeaderText = "Id";
+            colName.HeaderText = "Name";
+            colAktiv.HeaderText = I18n.T("Active", "Aktiv");
+            colGates.HeaderText = "Gates";
+            colIp.HeaderText = I18n.T("Allowed IP", "Freigeschaltete IP");
+            colLastSeen.HeaderText = I18n.T("Last Seen", "Zuletzt gesehen");
+            colKnocks.HeaderText = I18n.T("Knocks", "Anzahl Klopfen");
+            colIpChanges.HeaderText = I18n.T("IP Changes", "Anzahl IP-Wechsel");
+
+            if (_lastErrorMessage != null)
+            {
+                lblStatus.ForeColor = Color.Firebrick;
+                lblStatus.Text = I18n.T("Could not read accesses: ", "Zugänge konnten nicht gelesen werden: ") + _lastErrorMessage;
+            }
+            else if (_lastLeases != null)
+            {
+                Populate(_lastLeases);
+                lblStatus.ForeColor = SystemColors.GrayText;
+                lblStatus.Text = FormatStatusText(_lastLeases.Count, _lastRefreshTime);
+            }
+        }
+
+        private static string FormatStatusText(int count, DateTime time)
+        {
+            string ts = time.ToString("HH:mm:ss");
+            return I18n.T(
+                count + (count == 1 ? " access" : " accesses") + " – updated at " + ts,
+                count + " Zugang/Zugänge – aktualisiert um " + ts);
+        }
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             if (DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
             UiHelpers.EnableDoubleBuffering(dgvLeases);
+            ApplyLanguage();
             UpdateButtons();
         }
 
@@ -99,15 +140,19 @@ namespace Port2FA.Manager
                 string stamp = _store.GetStamp();
                 if (!force && stamp == _lastStamp) return;
                 List<Lease> leases = _store.LoadLeases();
+                _lastLeases = leases;
+                _lastRefreshTime = DateTime.Now;
+                _lastErrorMessage = null;
                 Populate(leases);
                 _lastStamp = stamp;
                 lblStatus.ForeColor = SystemColors.GrayText;
-                lblStatus.Text = leases.Count + " Zugang/Zugänge – aktualisiert um " + DateTime.Now.ToString("HH:mm:ss");
+                lblStatus.Text = FormatStatusText(leases.Count, _lastRefreshTime);
             }
             catch (Exception ex)
             {
+                _lastErrorMessage = ex.Message;
                 lblStatus.ForeColor = Color.Firebrick;
-                lblStatus.Text = "Zugänge konnten nicht gelesen werden: " + ex.Message;
+                lblStatus.Text = I18n.T("Could not read accesses: ", "Zugänge konnten nicht gelesen werden: ") + ex.Message;
             }
             finally
             {
@@ -130,10 +175,10 @@ namespace Port2FA.Manager
                     int idx = dgvLeases.Rows.Add(
                         l.Id.ToString(),
                         l.Name,
-                        l.Enabled ? "Ja" : "Nein",
-                        string.IsNullOrWhiteSpace(l.Gates) || l.Gates.Trim() == "*" ? "alle" : l.Gates,
+                        l.Enabled ? I18n.T("Yes", "Ja") : I18n.T("No", "Nein"),
+                        string.IsNullOrWhiteSpace(l.Gates) || l.Gates.Trim() == "*" ? I18n.T("all", "alle") : l.Gates,
                         string.IsNullOrEmpty(l.Ip) ? "–" : l.Ip,
-                        l.LastSeenUtc == DateTime.MinValue ? "nie" : l.LastSeenUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss"),
+                        l.LastSeenUtc == DateTime.MinValue ? I18n.T("never", "nie") : l.LastSeenUtc.ToLocalTime().ToString(I18n.IsGerman ? "dd.MM.yyyy HH:mm:ss" : "yyyy-MM-dd HH:mm:ss"),
                         l.KnockCount.ToString(),
                         l.IpChangeCount.ToString());
                     dgvLeases.Rows[idx].Tag = l;
@@ -205,12 +250,12 @@ namespace Port2FA.Manager
                     if (dlg.ShowDialog(this) != DialogResult.OK) return;
                     NewLeaseResult res = LeaseAdmin.CreateLease(_store, dlg.LeaseName, dlg.GatesText);
                     RefreshList(true);
-                    ShowLink(res.Lease, res.Secret, "Neuer Zugang");
+                    ShowLink(res.Lease, res.Secret, I18n.T("New Access", "Neuer Zugang"));
                 }
             }
             catch (Exception ex)
             {
-                UiHelpers.ShowError(this, "Der Zugang konnte nicht angelegt werden:", ex);
+                UiHelpers.ShowError(this, I18n.T("The access could not be created:", "Der Zugang konnte nicht angelegt werden:"), ex);
             }
         }
 
@@ -231,7 +276,7 @@ namespace Port2FA.Manager
             }
             catch (Exception ex)
             {
-                UiHelpers.ShowError(this, "Der Zugang konnte nicht geändert werden:", ex);
+                UiHelpers.ShowError(this, I18n.T("The access could not be updated:", "Der Zugang konnte nicht geändert werden:"), ex);
             }
         }
 
@@ -240,8 +285,11 @@ namespace Port2FA.Manager
             if (_store == null) return;
             Lease l = SelectedLease();
             if (l == null) return;
-            if (!UiHelpers.Confirm(this, "Freischaltung von " + Describe(l) + " (IP " + l.Ip + ") entziehen?" + Environment.NewLine + Environment.NewLine +
-                                         "Die IP wird sofort gesperrt. Der Client bekommt beim nächsten Klopfen den Zugriff wieder.")) return;
+            if (!UiHelpers.Confirm(this, I18n.T(
+                "Revoke access for " + Describe(l) + " (IP " + l.Ip + ")?" + Environment.NewLine + Environment.NewLine +
+                "The IP will be blocked immediately. The client will regain access on the next knock.",
+                "Freischaltung von " + Describe(l) + " (IP " + l.Ip + ") entziehen?" + Environment.NewLine + Environment.NewLine +
+                "Die IP wird sofort gesperrt. Der Client bekommt beim nächsten Klopfen den Zugriff wieder."))) return;
             try
             {
                 LeaseAdmin.RevokeIp(_store, l.Id);
@@ -249,7 +297,7 @@ namespace Port2FA.Manager
             }
             catch (Exception ex)
             {
-                UiHelpers.ShowError(this, "Die Freischaltung konnte nicht entzogen werden:", ex);
+                UiHelpers.ShowError(this, I18n.T("Could not revoke access:", "Die Freischaltung konnte nicht entzogen werden:"), ex);
             }
         }
 
@@ -258,9 +306,13 @@ namespace Port2FA.Manager
             if (_store == null) return;
             Lease l = SelectedLease();
             if (l == null) return;
-            if (!UiHelpers.Confirm(this, "Zugang " + Describe(l) + " neu bereitstellen?" + Environment.NewLine + Environment.NewLine +
-                                         "Es wird ein neues Geheimnis erzeugt und die Freischaltung entzogen. Der Client hat keinen Zugriff, " +
-                                         "bis er den neuen Link importiert hat. Das alte Geheimnis wird sofort ungültig.")) return;
+            if (!UiHelpers.Confirm(this, I18n.T(
+                "Re-provision access " + Describe(l) + "?" + Environment.NewLine + Environment.NewLine +
+                "A new secret will be generated and the current IP access revoked. The client will have no access " +
+                "until it imports the new link. The old secret becomes invalid immediately.",
+                "Zugang " + Describe(l) + " neu bereitstellen?" + Environment.NewLine + Environment.NewLine +
+                "Es wird ein neues Geheimnis erzeugt und die Freischaltung entzogen. Der Client hat keinen Zugriff, " +
+                "bis er den neuen Link importiert hat. Das alte Geheimnis wird sofort ungültig."))) return;
             byte[] secret = null;
             try
             {
@@ -271,12 +323,12 @@ namespace Port2FA.Manager
                 {
                     if (x.Id == l.Id) fresh = x;
                 }
-                if (fresh == null) throw new InvalidOperationException("Der Zugang wurde zwischenzeitlich gelöscht.");
-                ShowLink(fresh, secret, "Zugang neu bereitgestellt");
+                if (fresh == null) throw new InvalidOperationException(I18n.T("The access was deleted in the meantime.", "Der Zugang wurde zwischenzeitlich gelöscht."));
+                ShowLink(fresh, secret, I18n.T("Access re-provisioned", "Zugang neu bereitgestellt"));
             }
             catch (Exception ex)
             {
-                UiHelpers.ShowError(this, "Der Zugang konnte nicht neu bereitgestellt werden:", ex);
+                UiHelpers.ShowError(this, I18n.T("The access could not be re-provisioned:", "Der Zugang konnte nicht neu bereitgestellt werden:"), ex);
             }
             finally
             {
@@ -289,8 +341,11 @@ namespace Port2FA.Manager
             if (_store == null) return;
             Lease l = SelectedLease();
             if (l == null) return;
-            if (!UiHelpers.Confirm(this, "Zugang " + Describe(l) + " endgültig löschen?" + Environment.NewLine + Environment.NewLine +
-                                         "Die Freischaltung wird entzogen, der Client kann sich nicht mehr anmelden.")) return;
+            if (!UiHelpers.Confirm(this, I18n.T(
+                "Permanently delete access " + Describe(l) + "?" + Environment.NewLine + Environment.NewLine +
+                "Its access will be revoked and the client will no longer be able to authenticate.",
+                "Zugang " + Describe(l) + " endgültig löschen?" + Environment.NewLine + Environment.NewLine +
+                "Die Freischaltung wird entzogen, der Client kann sich nicht mehr anmelden."))) return;
             try
             {
                 LeaseAdmin.Delete(_store, l.Id);
@@ -298,7 +353,7 @@ namespace Port2FA.Manager
             }
             catch (Exception ex)
             {
-                UiHelpers.ShowError(this, "Der Zugang konnte nicht gelöscht werden:", ex);
+                UiHelpers.ShowError(this, I18n.T("The access could not be deleted:", "Der Zugang konnte nicht gelöscht werden:"), ex);
             }
         }
 

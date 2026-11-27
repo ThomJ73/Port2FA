@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Windows.Forms;
+using Port2FA.Core;
 
 namespace Port2FA.Client
 {
@@ -11,6 +12,7 @@ namespace Port2FA.Client
         [STAThread]
         public static int Main(string[] args)
         {
+            I18n.LoadSaved();
             bool startHidden = false;
             string importArg = "";
             try
@@ -58,7 +60,8 @@ namespace Port2FA.Client
                     string msg = importArg.Length > 0 ? "IMPORT\t" + importArg : "SHOW";
                     if (!InstanceChannel.Send(msg))
                     {
-                        MessageBox.Show("Port2FA Client läuft bereits (Infobereich der Taskleiste).",
+                        MessageBox.Show(I18n.T("Port2FA Client is already running (system tray).",
+                                               "Port2FA Client läuft bereits (Infobereich der Taskleiste)."),
                                         "Port2FA", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     return 0;
@@ -71,7 +74,7 @@ namespace Port2FA.Client
                     // Nie abstuerzen: Fehler anzeigen, weiterlaufen. Keine Geheimnisse in der Meldung.
                     try
                     {
-                        MessageBox.Show("Unerwarteter Fehler: " + e.Exception.GetType().Name + " – " + e.Exception.Message,
+                        MessageBox.Show(I18n.T("Unexpected error: ", "Unerwarteter Fehler: ") + e.Exception.GetType().Name + " – " + e.Exception.Message,
                                         "Port2FA", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     catch
@@ -97,7 +100,7 @@ namespace Port2FA.Client
             {
                 try
                 {
-                    MessageBox.Show("Port2FA Client konnte nicht gestartet werden: " + ex.Message,
+                    MessageBox.Show(I18n.T("Port2FA Client could not be started: ", "Port2FA Client konnte nicht gestartet werden: ") + ex.Message,
                                     "Port2FA", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 catch

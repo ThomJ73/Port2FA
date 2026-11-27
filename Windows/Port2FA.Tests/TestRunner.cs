@@ -41,6 +41,7 @@ namespace Port2FA.Tests
             Run("Geheimnisse nicht im Klartext", TestNoPlaintext);
             Run("Parallele Dateizugriffe", TestConcurrency);
             Run("v1-XML-Migration", TestLegacyV1Migration);
+            Run("Zweisprachigkeit (I18n)", TestI18n);
             Run("UDP-Ende-zu-Ende (Loopback)", TestUdpEndToEnd);
             Console.WriteLine();
             Console.WriteLine("Bestanden: {0}  Fehlgeschlagen: {1}", _passed, _failed);
@@ -87,7 +88,7 @@ namespace Port2FA.Tests
                 throw new InvalidOperationException("Antwort konnte nicht geprüft werden");
             }
 
-            public string Remote(string gate) => Fw.Rules.TryGetValue("!Port2FA_Gate_" + gate, out var st) ? st.RemoteAddresses : "<keine Regel>";
+            public string Remote(string gate) => Fw.Rules.TryGetValue("!Port2FA_" + gate, out var st) ? st.RemoteAddresses : "<keine Regel>";
 
             public NewLeaseResult NewLease(string gates = "*")
             {
@@ -177,20 +178,20 @@ namespace Port2FA.Tests
             var nl = t.NewLease();
             uint id = nl.Lease.Id;
             Check(t.Fw.Rules.ContainsKey("!Port2FA_Service") && t.Fw.Rules["!Port2FA_Service"].Protocol == "UDP", "Dienstregel (UDP) vorhanden");
-            Check(t.Remote("RDP") == "LocalSubnet", "vor dem Klopfen nur LocalSubnet, war: " + t.Remote("RDP"));
+            Check(t.Remote("ControlledPorts") == "LocalSubnet", "vor dem Klopfen nur LocalSubnet, war: " + t.Remote("ControlledPorts"));
 
             var s0 = nl.Secret;
             var r1 = t.Knock(id, s0, "203.0.113.5");
             Check(r1 != null && r1.Status == ResponseStatus.NewSecret, "erstes Klopfen liefert neues Geheimnis");
             var s1 = r1.NewSecret;
             Check(!Eq(s0, s1), "neues Geheimnis unterscheidet sich");
-            Check(t.Remote("RDP") == "LocalSubnet,203.0.113.5", "IP freigeschaltet, war: " + t.Remote("RDP"));
+            Check(t.Remote("ControlledPorts") == "LocalSubnet,203.0.113.5", "IP freigeschaltet, war: " + t.Remote("ControlledPorts"));
 
             var p = t.Pkt(id, s0);
             Check(t.Proc.Process(p, IPAddress.Parse("203.0.113.5")) != null, "Paket wird einmal akzeptiert");
             Check(t.Proc.Process(p, IPAddress.Parse("203.0.113.5")) == null, "Replay wird verworfen");
             Check(t.Proc.Process(p, IPAddress.Parse("198.51.100.99")) == null, "Replay von fremder IP wird verworfen");
-            Check(t.Remote("RDP") == "LocalSubnet,203.0.113.5", "Replay ändert die Freischaltung nicht");
+            Check(t.Remote("ControlledPorts") == "LocalSubnet,203.0.113.5", "Replay ändert die Freischaltung nicht");
 
             var r2 = t.Knock(id, s0, "203.0.113.5");
             Check(r2 != null && r2.Status == ResponseStatus.NewSecret && Eq(r2.NewSecret, s1), "verlorene Antwort: gleiches Geheimnis wird erneut geliefert");
@@ -201,13 +202,13 @@ namespace Port2FA.Tests
 
             var r4 = t.Knock(id, s1, "198.51.100.7");
             Check(r4 != null && r4.Status == ResponseStatus.NewSecret, "neue IP -> neues Geheimnis");
-            Check(t.Remote("RDP") == "LocalSubnet,198.51.100.7", "alte IP entfernt, neue freigeschaltet, war: " + t.Remote("RDP"));
+            Check(t.Remote("ControlledPorts") == "LocalSubnet,198.51.100.7", "alte IP entfernt, neue freigeschaltet, war: " + t.Remote("ControlledPorts"));
             var s2 = r4.NewSecret;
             Check(t.Knock(id, s2, "198.51.100.7").Status == ResponseStatus.Ok, "danach OK");
 
             t.Now = t.Now.AddDays(30);
             t.Proc.Reload(true);
-            Check(t.Remote("RDP") == "LocalSubnet,198.51.100.7", "kein Ablauf: IP bleibt nach 30 Tagen freigeschaltet");
+            Check(t.Remote("ControlledPorts") == "LocalSubnet,198.51.100.7", "kein Ablauf: IP bleibt nach 30 Tagen freigeschaltet");
         }
 
         private static void TestProtection()
@@ -218,19 +219,19 @@ namespace Port2FA.Tests
 
             Check(t.Knock(id, Sec(77), "203.0.113.5") == null, "falscher Schlüssel -> keine Antwort");
             Check(t.Knock(id + 5u, nl.Secret, "203.0.113.5") == null, "unbekannte Lease -> keine Antwort");
-            Check(t.Remote("RDP") == "LocalSubnet", "nichts freigeschaltet");
+            Check(t.Remote("ControlledPorts") == "LocalSubnet", "nichts freigeschaltet");
 
             var skew = t.Knock(id, nl.Secret, "203.0.113.5", 500);
             Check(skew != null && skew.Status == ResponseStatus.ClockSkew, "Uhr zu weit vorn -> UHR");
             var old = t.Knock(id, nl.Secret, "203.0.113.5", -10);
             Check(old != null && old.Status == ResponseStatus.ClockSkew, "Zeitstempel vor Dienststart -> UHR");
-            Check(t.Remote("RDP") == "LocalSubnet", "Uhr-Fehler schaltet nichts frei");
+            Check(t.Remote("ControlledPorts") == "LocalSubnet", "Uhr-Fehler schaltet nichts frei");
 
             LeaseAdmin.Update(t.Store, id, "Test", false, "*");
             t.Now = t.Now.AddSeconds(2);
             var dis = t.Knock(id, nl.Secret, "203.0.113.5");
             Check(dis != null && dis.Status == ResponseStatus.Disabled, "deaktivierte Lease -> AUS");
-            Check(t.Remote("RDP") == "LocalSubnet", "deaktiviert schaltet nichts frei");
+            Check(t.Remote("ControlledPorts") == "LocalSubnet", "deaktiviert schaltet nichts frei");
 
             Check(t.Proc.Process(new byte[62], IPAddress.Parse("203.0.113.5")) == null, "Nullpaket");
             Check(t.Proc.Process(new byte[10], IPAddress.Parse("203.0.113.5")) == null, "zu kurz");
@@ -253,22 +254,22 @@ namespace Port2FA.Tests
             t.Store.MutateSettings(s => { s.Gates.Add(new Gate { Name = "Web", Ports = "80, 443,8000-8100", Protocol = "TCP", AlwaysAllow = "" }); return true; });
             t.Proc.Reload(true);
             var web = t.NewLease("Web");
-            var rdp = t.NewLease("RDP");
+            var rdp = t.NewLease("ControlledPorts");
             var both = t.NewLease("*");
             t.Knock(web.Lease.Id, web.Secret, "203.0.113.1");
             t.Knock(rdp.Lease.Id, rdp.Secret, "203.0.113.2");
             t.Knock(both.Lease.Id, both.Secret, "203.0.113.3");
-            Check(t.Remote("RDP") == "LocalSubnet,203.0.113.2,203.0.113.3", "RDP-Regel, war: " + t.Remote("RDP"));
+            Check(t.Remote("ControlledPorts") == "LocalSubnet,203.0.113.2,203.0.113.3", "RDP-Regel, war: " + t.Remote("ControlledPorts"));
             Check(t.Remote("Web") == "203.0.113.1,203.0.113.3", "Web-Regel (ohne AlwaysAllow), war: " + t.Remote("Web"));
-            Check(t.Fw.Rules["!Port2FA_Gate_Web"].Ports == "80,443,8000-8100", "Web-Ports");
-            Check(t.Fw.Rules["!Port2FA_Gate_RDP"].Protocol == "TCP", "Protokoll TCP");
+            Check(t.Fw.Rules["!Port2FA_Web"].Ports == "80,443,8000-8100", "Web-Ports");
+            Check(t.Fw.Rules["!Port2FA_ControlledPorts"].Protocol == "TCP", "Protokoll TCP");
 
             var empty = GateRules.RemoteAddresses(new Gate { Name = "X", Ports = "1", AlwaysAllow = "" }, new List<Lease>());
             Check(empty == "127.0.0.1", "leere Liste fällt auf Loopback zurück, war: " + empty);
 
             t.Store.MutateSettings(s => s.Gates.RemoveAll(g => g.Name == "Web") > 0);
             t.Proc.Reload(true);
-            Check(!t.Fw.Rules.ContainsKey("!Port2FA_Gate_Web"), "entferntes Gate -> Regel entfernt");
+            Check(!t.Fw.Rules.ContainsKey("!Port2FA_Web"), "entferntes Gate -> Regel entfernt");
 
             bool threw = false;
             try { t.Store.MutateSettings(s => { s.Gates.Add(new Gate { Name = "Bad Name!", Ports = "1" }); return true; }); }
@@ -278,7 +279,7 @@ namespace Port2FA.Tests
             var t3 = new Rig();
             var v6 = t3.NewLease();
             t3.Knock(v6.Lease.Id, v6.Secret, "2001:db8:1:2:aaaa:bbbb:cccc:dddd");
-            Check(t3.Remote("RDP") == "LocalSubnet,2001:db8:1:2::/64", "IPv6 als /64, war: " + t3.Remote("RDP"));
+            Check(t3.Remote("ControlledPorts") == "LocalSubnet,2001:db8:1:2::/64", "IPv6 als /64, war: " + t3.Remote("ControlledPorts"));
         }
 
         private static void TestFirewallFailure()
@@ -290,7 +291,7 @@ namespace Port2FA.Tests
             Check(t.Knock(id, nl.Secret, "203.0.113.5") == null, "bei Firewall-Fehler keine Antwort");
             Check(t.Proc.FirewallDirty, "Firewall als veraltet markiert");
             Check(t.Proc.ApplyFirewall(), "Wiederholung gelingt");
-            Check(t.Remote("RDP") == "LocalSubnet,203.0.113.5", "Regel stimmt nach der Wiederholung, war: " + t.Remote("RDP"));
+            Check(t.Remote("ControlledPorts") == "LocalSubnet,203.0.113.5", "Regel stimmt nach der Wiederholung, war: " + t.Remote("ControlledPorts"));
             var r = t.Knock(id, nl.Secret, "203.0.113.5");
             Check(r != null && r.Status == ResponseStatus.NewSecret, "Wiederholung des Clients bekommt das ausstehende Geheimnis");
         }
@@ -300,11 +301,11 @@ namespace Port2FA.Tests
             var t = new Rig();
             var a = t.NewLease();
             t.Knock(a.Lease.Id, a.Secret, "203.0.113.5");
-            Check(t.Remote("RDP").Contains("203.0.113.5"), "IP frei");
+            Check(t.Remote("ControlledPorts").Contains("203.0.113.5"), "IP frei");
 
             LeaseAdmin.RevokeIp(t.Store, a.Lease.Id);
             t.Proc.Reload();
-            Check(!t.Remote("RDP").Contains("203.0.113.5"), "Entzug wird übernommen, war: " + t.Remote("RDP"));
+            Check(!t.Remote("ControlledPorts").Contains("203.0.113.5"), "Entzug wird übernommen, war: " + t.Remote("ControlledPorts"));
 
             var b = LeaseAdmin.CreateLease(t.Store, "Neu", "*");
             t.Now = t.Now.AddSeconds(2);
@@ -313,7 +314,7 @@ namespace Port2FA.Tests
 
             var ns = LeaseAdmin.RegenerateSecret(t.Store, b.Lease.Id);
             t.Proc.Reload();
-            Check(!t.Remote("RDP").Contains("203.0.113.6"), "Neu-Bereitstellung entzieht die IP");
+            Check(!t.Remote("ControlledPorts").Contains("203.0.113.6"), "Neu-Bereitstellung entzieht die IP");
             t.Now = t.Now.AddSeconds(2);
             Check(t.Knock(b.Lease.Id, b.Secret, "203.0.113.6") == null, "altes Geheimnis ungültig");
             Check(t.Knock(b.Lease.Id, ns, "203.0.113.6") != null, "neues Geheimnis gültig");
@@ -366,6 +367,29 @@ namespace Port2FA.Tests
             Check(Directory.GetFiles(store.Directory, "Leases.xml.v1.*.bak").Length == 1, "v1 Leases gesichert");
         }
 
+        private static void TestI18n()
+        {
+            I18n.SetLanguage("en", false);
+            Check(!I18n.IsGerman && I18n.T("Hello", "Hallo") == "Hello", "Englisch Standard");
+            int fired = 0;
+            EventHandler h = (s, e) => fired++;
+            I18n.LanguageChanged += h;
+            try
+            {
+                I18n.SetLanguage("de-DE", false);
+                Check(I18n.IsGerman && I18n.T("Hello", "Hallo") == "Hallo" && fired == 1, "Umschalten auf Deutsch");
+                I18n.SetLanguage("fr", false);
+                Check(I18n.CurrentLanguage == "fr" && I18n.T("Hello", "Hallo") == "Bonjour" && fired == 2, "Französisch");
+                I18n.SetLanguage("es", false);
+                Check(I18n.CurrentLanguage == "es" && I18n.T("Hello", "Hallo") == "Hola" && fired == 3, "Spanisch");
+                I18n.SetLanguage("it", false);
+                Check(I18n.CurrentLanguage == "it" && I18n.T("Hello", "Hallo") == "Ciao" && fired == 4, "Italienisch");
+                I18n.SetLanguage("en", false);
+                Check(!I18n.IsGerman && I18n.CurrentLanguage == "en" && fired == 5, "Zurück auf Englisch");
+            }
+            finally { I18n.LanguageChanged -= h; }
+        }
+
         private static void TestUdpEndToEnd()
         {
             var store = TempStore();
@@ -382,7 +406,7 @@ namespace Port2FA.Tests
                 Check(port > 0, "Server hat einen Port");
                 var r1 = KnockClient.Knock("127.0.0.1", port, nl.Lease.Id, nl.Secret, 2000, 2);
                 Check(r1.Outcome == KnockOutcome.NewSecret && r1.NewSecret != null, "UDP: erstes Klopfen, war: " + r1.Outcome + " " + r1.Message);
-                Check(fw.Rules["!Port2FA_Gate_RDP"].RemoteAddresses == "LocalSubnet,127.0.0.1", "UDP: Loopback freigeschaltet");
+                Check(fw.Rules["!Port2FA_ControlledPorts"].RemoteAddresses == "LocalSubnet,127.0.0.1", "UDP: Loopback freigeschaltet");
                 var r2 = KnockClient.Knock("127.0.0.1", port, nl.Lease.Id, r1.NewSecret, 2000, 2);
                 Check(r2.Outcome == KnockOutcome.Ok, "UDP: zweites Klopfen mit neuem Geheimnis -> OK, war: " + r2.Outcome);
                 var r3 = KnockClient.Knock("127.0.0.1", port, nl.Lease.Id, nl.Secret, 400, 1);

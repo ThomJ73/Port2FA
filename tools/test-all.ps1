@@ -21,7 +21,7 @@ powershell -NoProfile -STA -Command @"
 `$ErrorActionPreference = 'Stop'
 [void][Reflection.Assembly]::LoadFrom('$mgrDir\Port2FA.Core.dll')
 [void][Reflection.Assembly]::LoadFrom('$mgrDir\Port2FAManager.exe')
-foreach (`$t in 'Port2FA.Manager.MainForm','Port2FA.Manager.LeasesTab','Port2FA.Manager.SettingsTab','Port2FA.Manager.StatusTab','Port2FA.Manager.LeaseEditDialog','Port2FA.Manager.LinkDialog') {
+foreach (`$t in 'Port2FA.Manager.MainForm','Port2FA.Manager.LeasesTab','Port2FA.Manager.SettingsTab','Port2FA.Manager.StatusTab','Port2FA.Manager.LeaseEditDialog','Port2FA.Manager.LinkDialog','Port2FA.Manager.DonateDialog') {
     `$o = New-Object `$t
     if (`$t -eq 'Port2FA.Manager.MainForm' -and `$o.Controls.Find('btnDonate', `$true).Count -ne 1) { throw 'btnDonate fehlt in MainForm' }
     `$o.Dispose()

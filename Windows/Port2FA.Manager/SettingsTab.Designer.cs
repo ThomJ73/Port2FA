@@ -85,7 +85,7 @@ namespace Port2FA.Manager
             this.lblPort.Name = "lblPort";
             this.lblPort.Size = new System.Drawing.Size(102, 15);
             this.lblPort.TabIndex = 0;
-            this.lblPort.Text = "Dienstport (UDP):";
+            this.lblPort.Text = "Service Port (UDP):";
             // 
             // nudPort
             // 
@@ -105,7 +105,7 @@ namespace Port2FA.Manager
             this.lblHost.Name = "lblHost";
             this.lblHost.Size = new System.Drawing.Size(232, 15);
             this.lblHost.TabIndex = 2;
-            this.lblHost.Text = "Öffentlicher Servername / IP (PublicHost):";
+            this.lblHost.Text = "Public Server Name / IP (PublicHost):";
             // 
             // txtHost
             // 
@@ -137,7 +137,7 @@ namespace Port2FA.Manager
             this.btnAdd.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnAdd.Size = new System.Drawing.Size(120, 27);
             this.btnAdd.TabIndex = 0;
-            this.btnAdd.Text = "Gate hinzufügen";
+            this.btnAdd.Text = "Add Gate";
             this.btnAdd.UseVisualStyleBackColor = true;
             this.btnAdd.Click += new System.EventHandler(this.btnAdd_Click);
             // 
@@ -150,7 +150,7 @@ namespace Port2FA.Manager
             this.btnRemove.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnRemove.Size = new System.Drawing.Size(115, 27);
             this.btnRemove.TabIndex = 1;
-            this.btnRemove.Text = "Gate entfernen";
+            this.btnRemove.Text = "Remove Gate";
             this.btnRemove.UseVisualStyleBackColor = true;
             this.btnRemove.Click += new System.EventHandler(this.btnRemove_Click);
             // 
@@ -163,7 +163,7 @@ namespace Port2FA.Manager
             this.btnSave.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnSave.Size = new System.Drawing.Size(85, 27);
             this.btnSave.TabIndex = 2;
-            this.btnSave.Text = "Speichern";
+            this.btnSave.Text = "Save";
             this.btnSave.UseVisualStyleBackColor = true;
             this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
             // 
@@ -176,7 +176,7 @@ namespace Port2FA.Manager
             this.btnDiscard.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnDiscard.Size = new System.Drawing.Size(155, 27);
             this.btnDiscard.TabIndex = 3;
-            this.btnDiscard.Text = "Verwerfen / Neu laden";
+            this.btnDiscard.Text = "Discard / Reload";
             this.btnDiscard.UseVisualStyleBackColor = true;
             this.btnDiscard.Click += new System.EventHandler(this.btnDiscard_Click);
             // 
@@ -216,7 +216,7 @@ namespace Port2FA.Manager
             // colPorts
             // 
             this.colPorts.FillWeight = 160F;
-            this.colPorts.HeaderText = "Ports (z. B. 80,443,8000-8100)";
+            this.colPorts.HeaderText = "Ports (e.g. 80,443,8000-8100)";
             this.colPorts.Name = "Ports";
             this.colPorts.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             // 
@@ -224,7 +224,7 @@ namespace Port2FA.Manager
             // 
             this.colProtocol.FillWeight = 60F;
             this.colProtocol.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.colProtocol.HeaderText = "Protokoll";
+            this.colProtocol.HeaderText = "Protocol";
             this.colProtocol.Items.AddRange(new object[] {
             "TCP",
             "UDP"});
@@ -234,7 +234,7 @@ namespace Port2FA.Manager
             // colAlwaysAllow
             // 
             this.colAlwaysAllow.FillWeight = 200F;
-            this.colAlwaysAllow.HeaderText = "Immer erlaubt (z. B. LocalSubnet; leer = nur Freischaltungen)";
+            this.colAlwaysAllow.HeaderText = "Always Allow (e.g. LocalSubnet; empty = leases only)";
             this.colAlwaysAllow.Name = "AlwaysAllow";
             this.colAlwaysAllow.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             // 
@@ -259,7 +259,7 @@ namespace Port2FA.Manager
             this.lblHelp.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
             this.lblHelp.Size = new System.Drawing.Size(954, 73);
             this.lblHelp.TabIndex = 4;
-            this.lblHelp.Text = "Ein Gate ist eine benannte Port-Gruppe (z. B. RDP = 3389, Web = 443). Jedes Gate bekommt eine eigene Firewall-Regel; seine Ports bleiben geschlossen, bis ein Zugang mit seiner IP freigeschaltet ist. Ports z. B. \"80,443,8000-8100\". Für TCP und UDP bitte zwei Gates anlegen. \"Immer erlaubt\" nennt Adressen, die ohne Freischaltung durchkommen (z. B. LocalSubnet); leer = niemand außer Freischaltungen. B2B-Web-Absicherung: ein Gate mit Port 443 anlegen und für jeden Partner einen Zugang erstellen. Hinweis: Dienstport und Servername stehen in den Bereitstellungs-Links; nach einer Änderung müssen bestehende Clients neu bereitgestellt werden.";
+            this.lblHelp.Text = "A gate is a named port group (e.g. RDP = 3389, Web = 443). Each gate gets its own firewall rule; its ports stay closed until an access with its IP is unlocked. Ports e.g. \"80,443,8000-8100\". For both TCP and UDP, create two gates. \"Always Allow\" specifies addresses permitted without unlocking (e.g. LocalSubnet); empty = nobody except active leases. B2B web protection: create a gate with port 443 and an access for each partner. Note: Service port and server name are embedded in provisioning links; after changing them, existing clients must be re-provisioned.";
             this.lblHelp.UseMnemonic = false;
             // 
             // SettingsTab

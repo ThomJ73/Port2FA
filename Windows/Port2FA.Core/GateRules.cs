@@ -9,7 +9,7 @@ namespace Port2FA.Core
         public const string Prefix = "!Port2FA_";
         public const string ServiceRuleName = "!Port2FA_Service";
 
-        public static string RuleName(Gate gate) => "!Port2FA_Gate_" + gate.Name;
+        public static string RuleName(Gate gate) => "!Port2FA_" + gate.Name;
 
         public static string RemoteAddresses(Gate gate, IEnumerable<Lease> leases)
         {

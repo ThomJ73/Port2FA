@@ -4,6 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using Port2FA.Core;
 
 namespace Port2FA.Client
 {
@@ -59,7 +60,7 @@ namespace Port2FA.Client
             {
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
-                    if (k == null) throw new InvalidOperationException("Registrierungsschlüssel nicht verfügbar.");
+                    if (k == null) throw new InvalidOperationException(I18n.T("Registry key unavailable.", "Registrierungsschlüssel nicht verfügbar."));
                     k.SetValue(ValueName, ExpectedCommand(), RegistryValueKind.String);
                 }
             }

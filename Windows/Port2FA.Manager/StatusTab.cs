@@ -24,6 +24,8 @@ namespace Port2FA.Manager
         private ConfigStore _store;
         private bool _serviceBusy;
         private bool _loaded;
+        private ServiceState _lastServiceState;
+        private int _lastRulesCount = -1;
 
         public StatusTab()
         {
@@ -40,10 +42,44 @@ namespace Port2FA.Manager
             _store = store;
         }
 
+        public void ApplyLanguage()
+        {
+            grpService.Text = I18n.T("Service", "Dienst");
+            lblServiceCaption.Text = I18n.T("Service \"Port2FAService\":", "Dienst \"Port2FAService\":");
+            btnStart.Text = I18n.T("Start", "Starten");
+            btnStop.Text = I18n.T("Stop", "Beenden");
+            grpRules.Text = I18n.T("Existing Firewall Rules (Prefix \"!Port2FA_\")", "Vorhandene Firewall-Regeln (Präfix \"!Port2FA_\")");
+            btnRules.Text = I18n.T("Refresh Rules", "Regeln aktualisieren");
+            grpCheck.Text = I18n.T("Check", "Prüfung");
+            btnCheck.Text = I18n.T("Check Firewall", "Firewall prüfen");
+
+            if (_lastServiceState != null)
+            {
+                ApplyService(_lastServiceState);
+            }
+            else if (!_serviceBusy)
+            {
+                lblServiceStatus.Text = I18n.T("checking …", "wird ermittelt …");
+            }
+
+            if (_lastRulesCount >= 0)
+            {
+                lblRulesInfo.Text = FormatRulesInfo(_lastRulesCount);
+            }
+        }
+
+        private static string FormatRulesInfo(int count)
+        {
+            return count == 0
+                ? I18n.T("No Port2FA rules found (the service creates them on startup).", "Keine Port2FA-Regeln vorhanden (der Dienst legt sie beim Start an).")
+                : I18n.T(count + (count == 1 ? " rule" : " rules"), count + " Regel(n)");
+        }
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             if (DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            ApplyLanguage();
         }
 
         protected override void OnVisibleChanged(EventArgs e)
@@ -120,22 +156,23 @@ namespace Port2FA.Manager
         {
             switch (st)
             {
-                case ServiceControllerStatus.Running: return "läuft";
-                case ServiceControllerStatus.Stopped: return "beendet";
-                case ServiceControllerStatus.StartPending: return "wird gestartet …";
-                case ServiceControllerStatus.StopPending: return "wird beendet …";
-                case ServiceControllerStatus.Paused: return "angehalten";
-                case ServiceControllerStatus.PausePending: return "wird angehalten …";
-                case ServiceControllerStatus.ContinuePending: return "wird fortgesetzt …";
+                case ServiceControllerStatus.Running: return I18n.T("running", "läuft");
+                case ServiceControllerStatus.Stopped: return I18n.T("stopped", "beendet");
+                case ServiceControllerStatus.StartPending: return I18n.T("starting …", "wird gestartet …");
+                case ServiceControllerStatus.StopPending: return I18n.T("stopping …", "wird beendet …");
+                case ServiceControllerStatus.Paused: return I18n.T("paused", "angehalten");
+                case ServiceControllerStatus.PausePending: return I18n.T("pausing …", "wird angehalten …");
+                case ServiceControllerStatus.ContinuePending: return I18n.T("resuming …", "wird fortgesetzt …");
                 default: return st.ToString();
             }
         }
 
         private void ApplyService(ServiceState state)
         {
+            _lastServiceState = state;
             if (!state.Installed)
             {
-                lblServiceStatus.Text = "nicht installiert";
+                lblServiceStatus.Text = I18n.T("not installed", "nicht installiert");
                 lblServiceStatus.ForeColor = Color.Firebrick;
             }
             else
@@ -156,11 +193,12 @@ namespace Port2FA.Manager
                 _serviceBusy = false;
                 if (ex != null)
                 {
-                    lblServiceStatus.Text = "Status nicht lesbar: " + ex.Message;
+                    _lastServiceState = null;
+                    lblServiceStatus.Text = I18n.T("Status unreadable: ", "Status nicht lesbar: ") + ex.Message;
                     lblServiceStatus.ForeColor = Color.Firebrick;
                     btnStart.Enabled = false;
                     btnStop.Enabled = false;
-                    if (showErrors) UiHelpers.ShowError(this, "Der Dienststatus konnte nicht ermittelt werden:", ex);
+                    if (showErrors) UiHelpers.ShowError(this, I18n.T("Could not determine service status:", "Der Dienststatus konnte nicht ermittelt werden:"), ex);
                 }
                 else
                 {
@@ -176,7 +214,7 @@ namespace Port2FA.Manager
             btnStart.Enabled = false;
             btnStop.Enabled = false;
             lblServiceStatus.ForeColor = SystemColors.ControlText;
-            lblServiceStatus.Text = start ? "wird gestartet …" : "wird beendet …";
+            lblServiceStatus.Text = start ? I18n.T("starting …", "wird gestartet …") : I18n.T("stopping …", "wird beendet …");
             UiHelpers.RunAsync<ServiceState>(this,
                 () =>
                 {
@@ -200,7 +238,9 @@ namespace Port2FA.Manager
                     _serviceBusy = false;
                     if (ex != null)
                     {
-                        UiHelpers.ShowError(this, start ? "Der Dienst konnte nicht gestartet werden:" : "Der Dienst konnte nicht beendet werden:", ex);
+                        UiHelpers.ShowError(this, start
+                            ? I18n.T("Could not start the service:", "Der Dienst konnte nicht gestartet werden:")
+                            : I18n.T("Could not stop the service:", "Der Dienst konnte nicht beendet werden:"), ex);
                         RefreshService(false);
                     }
                     else
@@ -215,7 +255,7 @@ namespace Port2FA.Manager
         private void RefreshRules()
         {
             btnRules.Enabled = false;
-            lblRulesInfo.Text = "wird gelesen …";
+            lblRulesInfo.Text = I18n.T("reading …", "wird gelesen …");
             UiHelpers.RunAsync<List<string>>(this,
                 () =>
                 {
@@ -229,15 +269,17 @@ namespace Port2FA.Manager
                     lstRules.Items.Clear();
                     if (ex != null)
                     {
-                        lblRulesInfo.Text = "Fehler beim Lesen der Regeln.";
-                        UiHelpers.ShowError(this, "Die Firewall-Regeln konnten nicht gelesen werden:", ex);
+                        _lastRulesCount = -1;
+                        lblRulesInfo.Text = I18n.T("Error reading rules.", "Fehler beim Lesen der Regeln.");
+                        UiHelpers.ShowError(this, I18n.T("Could not read firewall rules:", "Die Firewall-Regeln konnten nicht gelesen werden:"), ex);
                         return;
                     }
                     foreach (string n in names)
                     {
                         lstRules.Items.Add(n);
                     }
-                    lblRulesInfo.Text = names.Count == 0 ? "Keine Port2FA-Regeln vorhanden (der Dienst legt sie beim Start an)." : names.Count + " Regel(n)";
+                    _lastRulesCount = names.Count;
+                    lblRulesInfo.Text = FormatRulesInfo(names.Count);
                 });
         }
 
@@ -245,7 +287,7 @@ namespace Port2FA.Manager
         {
             if (_store == null) return;
             btnCheck.Enabled = false;
-            txtResult.Text = "Prüfung läuft …";
+            txtResult.Text = I18n.T("Checking …", "Prüfung läuft …");
             UiHelpers.RunAsync<string>(this,
                 () =>
                 {
@@ -254,15 +296,15 @@ namespace Port2FA.Manager
                     List<string> warnings = fw.ProfileWarnings();
                     List<string> exposing = fw.FindExposingRules(settings.Gates);
                     var sb = new StringBuilder();
-                    sb.AppendLine("Firewall-Profile:");
-                    if (warnings.Count == 0) sb.AppendLine("  Keine Probleme gefunden.");
+                    sb.AppendLine(I18n.T("Firewall Profiles:", "Firewall-Profile:"));
+                    if (warnings.Count == 0) sb.AppendLine(I18n.T("  No issues found.", "  Keine Probleme gefunden."));
                     foreach (string w in warnings)
                     {
                         sb.AppendLine("  ! " + w);
                     }
                     sb.AppendLine();
-                    sb.AppendLine("Fremde Regeln, die Gate-Ports für alle Adressen offen halten:");
-                    if (exposing.Count == 0) sb.AppendLine("  Keine Probleme gefunden.");
+                    sb.AppendLine(I18n.T("Third-party rules keeping gate ports open to all addresses:", "Fremde Regeln, die Gate-Ports für alle Adressen offen halten:"));
+                    if (exposing.Count == 0) sb.AppendLine(I18n.T("  No issues found.", "  Keine Probleme gefunden."));
                     foreach (string r in exposing)
                     {
                         sb.AppendLine("  ! " + r);
@@ -270,7 +312,9 @@ namespace Port2FA.Manager
                     if (exposing.Count > 0)
                     {
                         sb.AppendLine();
-                        sb.AppendLine("Diese Regeln deaktivieren oder auf bestimmte Adressen einschränken, sonst schützt Port2FA die genannten Ports nicht.");
+                        sb.AppendLine(I18n.T(
+                            "Disable these rules or restrict them to specific addresses, otherwise Port2FA will not protect those ports.",
+                            "Diese Regeln deaktivieren oder auf bestimmte Adressen einschränken, sonst schützt Port2FA die genannten Ports nicht."));
                     }
                     return sb.ToString();
                 },
@@ -279,8 +323,8 @@ namespace Port2FA.Manager
                     btnCheck.Enabled = true;
                     if (ex != null)
                     {
-                        txtResult.Text = "Fehler bei der Prüfung: " + ex.Message;
-                        UiHelpers.ShowError(this, "Die Firewall konnte nicht geprüft werden:", ex);
+                        txtResult.Text = I18n.T("Check error: ", "Fehler bei der Prüfung: ") + ex.Message;
+                        UiHelpers.ShowError(this, I18n.T("Could not check the firewall:", "Die Firewall konnte nicht geprüft werden:"), ex);
                     }
                     else
                     {

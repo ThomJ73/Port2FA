@@ -3,14 +3,12 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows.Forms;
 using Port2FA.Core;
+using Port2FA.Ui;
 
 namespace Port2FA.Manager
 {
     public partial class MainForm : Form
     {
-        private const string DonatePayPalAccount = "thomj@hotmail.ch";
-        private const string DonatePayPalUrl = "https://www.paypal.com/donate/?business=thomj%40hotmail.ch&currency_code=USD&amount=100&item_name=Port2FA+Server";
-
         private ConfigStore _store;
 
         public MainForm()
@@ -29,13 +27,54 @@ namespace Port2FA.Manager
             ucLeasesTab.Init(store);
             ucSettingsTab.Init(store);
             ucStatusTab.Init(store);
-            lblFooter.Text = "Konfiguration: " + store.Directory + "  –  Der Dienst übernimmt Änderungen automatisch (ca. 2 s), ein Neustart ist nie nötig.";
+            ApplyLanguage();
+        }
+
+        public void ApplyLanguage()
+        {
+            tpLeases.Text = I18n.T("Accesses", "Zugänge");
+            tpSettings.Text = I18n.T("Gates && Server", "Gates && Server");
+            tpStatus.Text = I18n.T("Status && Check", "Status && Prüfung");
+            LanguageMenu.ApplyButton(btnLanguage);
+            btnDonate.Text = I18n.T("Donate", "Spenden");
+            string dir = _store != null ? _store.Directory : "–";
+            lblFooter.Text = string.Format(I18n.T(
+                "Configuration: {0}  –  The service applies changes automatically (~2 s), a restart is never needed.",
+                "Konfiguration: {0}  –  Der Dienst übernimmt Änderungen automatisch (ca. 2 s), ein Neustart ist nie nötig."), dir);
+            ucLeasesTab.ApplyLanguage();
+            ucSettingsTab.ApplyLanguage();
+            ucStatusTab.ApplyLanguage();
         }
 
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             if (DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            I18n.LanguageChanged += OnLanguageChanged;
+            ApplyLanguage();
+            try
+            {
+                var appIcon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                if (appIcon != null) Icon = appIcon;
+            }
+            catch { }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            I18n.LanguageChanged -= OnLanguageChanged;
+            base.OnFormClosed(e);
+        }
+
+        private void OnLanguageChanged(object sender, EventArgs e)
+        {
+            if (IsDisposed) return;
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(ApplyLanguage));
+                return;
+            }
+            ApplyLanguage();
         }
 
         protected override void OnShown(EventArgs e)
@@ -47,38 +86,16 @@ namespace Port2FA.Manager
             ucSettingsTab.Reload();
         }
 
+        private void btnLanguage_Click(object sender, EventArgs e)
+        {
+            LanguageMenu.ShowPopup(btnLanguage);
+        }
+
         private void btnDonate_Click(object sender, EventArgs e)
         {
-            string text =
-                "Port2FA ist ein Pay-what-you-want-Projekt." + Environment.NewLine + Environment.NewLine +
-                "Wenn Sie Port2FA im Business-Umfeld einsetzen, bitten wir Sie, pro gesichertem Server 100 $ an das folgende PayPal-Konto zu spenden:" + Environment.NewLine + Environment.NewLine +
-                "PayPal: " + DonatePayPalAccount + Environment.NewLine + Environment.NewLine +
-                "• Ja: PayPal-Spendenseite im Browser öffnen" + Environment.NewLine +
-                "• Nein: PayPal-Adresse in die Zwischenablage kopieren";
-
-            DialogResult res = MessageBox.Show(this, text, "Port2FA unterstützen (Donate)", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Information);
-            if (res == DialogResult.Yes)
+            using (var dlg = new DonateDialog())
             {
-                try
-                {
-                    Process.Start(new ProcessStartInfo(DonatePayPalUrl) { UseShellExecute = true });
-                }
-                catch (Exception ex)
-                {
-                    UiHelpers.ShowError(this, "Browser konnte nicht geöffnet werden. PayPal-Konto: " + DonatePayPalAccount, ex);
-                }
-            }
-            else if (res == DialogResult.No)
-            {
-                try
-                {
-                    Clipboard.SetText(DonatePayPalAccount);
-                    MessageBox.Show(this, "Die PayPal-Adresse (" + DonatePayPalAccount + ") wurde in die Zwischenablage kopiert.", "Kopiert", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    UiHelpers.ShowError(this, "Zwischenablage nicht erreichbar.", ex);
-                }
+                dlg.ShowDialog(this);
             }
         }
     }

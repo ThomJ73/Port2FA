@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Port2FA.Core;
 
 namespace Port2FA.Manager
 {
@@ -60,7 +61,7 @@ namespace Port2FA.Manager
                 }
                 catch (Exception ex)
                 {
-                    ShowError(owner, "Unerwarteter Fehler:", ex);
+                    ShowError(owner, I18n.T("Unexpected error:", "Unerwarteter Fehler:"), ex);
                 }
             }, ui);
         }

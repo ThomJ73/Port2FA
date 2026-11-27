@@ -94,9 +94,17 @@ namespace Port2FA.Core
             return res;
         }
 
+        /// <summary>
+        /// Gegenprüfung: sucht fremde aktive Eingangsregeln, die konkret einen der von Port2FA
+        /// geschützten Gate-Ports (TCP/UDP) für ALLE Remote-Adressen offen halten (z. B. Standard-RDP-Regel).
+        /// Generische Systemregeln ohne konkrete Portangabe (LocalPorts = "*") werden ignoriert.
+        /// </summary>
         public List<string> FindExposingRules(IEnumerable<Gate> gates)
         {
             var res = new List<string>();
+            var gateList = gates?.ToList() ?? new List<Gate>();
+            if (gateList.Count == 0) return res;
+
             dynamic rules = Policy().Rules;
             foreach (dynamic r in rules)
             {
@@ -105,18 +113,22 @@ namespace Port2FA.Core
                     string n = r.Name as string;
                     if (n == null || n.StartsWith("!Port2FA_", StringComparison.OrdinalIgnoreCase)) continue;
                     if (!(bool)r.Enabled || (int)r.Direction != DirIn || (int)r.Action != ActionAllow) continue;
-                    string remote = r.RemoteAddresses == null ? "*" : (string)r.RemoteAddresses;
-                    if (remote.Trim() != "*") continue;
-                    string lp = r.LocalPorts == null ? "*" : (string)r.LocalPorts;
-                    bool hasProgram = !string.IsNullOrEmpty(r.ApplicationName as string) || !string.IsNullOrEmpty(r.ServiceName as string);
-                    if (lp.Trim() == "*" && hasProgram) continue;
+
+                    string remote = r.RemoteAddresses as string;
+                    if (!string.IsNullOrEmpty(remote) && remote.Trim() != "*") continue;
+
+                    string lp = r.LocalPorts as string;
+                    if (string.IsNullOrWhiteSpace(lp) || lp.Trim() == "*") continue;
+
                     int proto = (int)r.Protocol;
-                    foreach (var g in gates)
+                    if (proto != 6 && proto != 17) continue;
+
+                    foreach (var g in gateList)
                     {
-                        int gp = g.Protocol == "UDP" ? 17 : 6;
-                        if ((proto == 256 || proto == gp) && PortSpec.Overlaps(g.Ports, lp))
+                        int gp = string.Equals(g.Protocol, "UDP", StringComparison.OrdinalIgnoreCase) ? 17 : 6;
+                        if (proto == gp && PortSpec.Overlaps(g.Ports, lp))
                         {
-                            res.Add(n + "  (Gate " + g.Name + ", Ports " + lp + ")");
+                            res.Add(n + "  (Gate " + g.Name + ", " + g.Protocol + " " + lp + ")");
                             break;
                         }
                     }

@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows.Forms;
+using Port2FA.Core;
 
 namespace Port2FA.Client
 {
@@ -54,6 +55,19 @@ namespace Port2FA.Client
         {
             if (IsDesignTime) return;
             base.OnLoad(e);
+            ApplyLanguage();
+        }
+
+        private void ApplyLanguage()
+        {
+            Text = I18n.T("Import Access", "Zugang importieren");
+            lblLinkPrompt.Text = I18n.T("Paste access link (p2fa2://…) or choose a file:", "Zugangs-Link (p2fa2://…) einfügen oder Datei wählen:");
+            btnPaste.Text = I18n.T("Paste", "Einfügen");
+            btnFile.Text = I18n.T("File…", "Datei…");
+            lblInfo.Text = I18n.T("The link is hidden for security reasons.", "Der Link wird aus Sicherheitsgründen verdeckt angezeigt.");
+            lblNamePrompt.Text = I18n.T("Display name:", "Anzeigename:");
+            btnOk.Text = I18n.T("Import", "Importieren");
+            btnCancel.Text = I18n.T("Cancel", "Abbrechen");
         }
 
         protected override void OnShown(EventArgs e)
@@ -102,7 +116,7 @@ namespace Port2FA.Client
                     if (ImportHelper.LooksLikeLink(t))
                     {
                         txtLink.Text = t.Trim();
-                        if (auto) SetInfo("Link aus der Zwischenablage übernommen. " + lblInfo.Text, StatusKind.Neutral);
+                        if (auto) SetInfo(I18n.T("Link taken from clipboard. ", "Link aus der Zwischenablage übernommen. ") + lblInfo.Text, StatusKind.Neutral);
                         return true;
                     }
                 }
@@ -110,7 +124,7 @@ namespace Port2FA.Client
             catch
             {
             }
-            if (!auto) SetInfo("In der Zwischenablage ist kein Port2FA-Link.", StatusKind.Warn);
+            if (!auto) SetInfo(I18n.T("No Port2FA link found in clipboard.", "In der Zwischenablage ist kein Port2FA-Link."), StatusKind.Warn);
             return false;
         }
 
@@ -128,14 +142,16 @@ namespace Port2FA.Client
             string text = txtLink.Text;
             if (string.IsNullOrWhiteSpace(text))
             {
-                SetInfo("Der Link wird aus Sicherheitsgründen verdeckt angezeigt.", StatusKind.Neutral);
+                SetInfo(I18n.T("The link is hidden for security reasons.", "Der Link wird aus Sicherheitsgründen verdeckt angezeigt."), StatusKind.Neutral);
                 return;
             }
             if (ImportHelper.TryParseLink(text, out ImportRequest req, out string err))
             {
                 _req = req;
                 string h = req.Host.Contains(":") ? "[" + req.Host + "]" : req.Host;
-                SetInfo("Erkannt: " + req.Name + " – " + h + ":" + req.Port.ToString() + " (Zugang Nr. " + req.LeaseId.ToString() + ")", StatusKind.Good);
+                SetInfo(string.Format(
+                    I18n.T("Recognized: {0} – {1}:{2} (Access ID {3})", "Erkannt: {0} – {1}:{2} (Zugang Nr. {3})"),
+                    req.Name, h, req.Port, req.LeaseId), StatusKind.Good);
                 if (!_nameEdited)
                 {
                     _settingName = true;
@@ -166,8 +182,8 @@ namespace Port2FA.Client
             {
                 using (var dlg = new OpenFileDialog
                 {
-                    Title = "Zugangsdatei wählen",
-                    Filter = "Port2FA-Zugang (*.p2fa)|*.p2fa|Alle Dateien (*.*)|*.*",
+                    Title = I18n.T("Select access file", "Zugangsdatei wählen"),
+                    Filter = I18n.T("Port2FA Access (*.p2fa)|*.p2fa|All Files (*.*)|*.*", "Port2FA-Zugang (*.p2fa)|*.p2fa|Alle Dateien (*.*)|*.*"),
                     CheckFileExists = true
                 })
                 {
@@ -184,7 +200,7 @@ namespace Port2FA.Client
             }
             catch (Exception ex)
             {
-                SetInfo("Datei konnte nicht gewählt werden: " + ex.Message, StatusKind.Bad);
+                SetInfo(I18n.T("File could not be selected: ", "Datei konnte nicht gewählt werden: ") + ex.Message, StatusKind.Bad);
             }
         }
 

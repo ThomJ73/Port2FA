@@ -86,7 +86,7 @@ namespace Port2FA.Manager
             this.chkEnabled.Name = "chkEnabled";
             this.chkEnabled.Size = new System.Drawing.Size(53, 19);
             this.chkEnabled.TabIndex = 2;
-            this.chkEnabled.Text = "Aktiv";
+            this.chkEnabled.Text = "Active";
             this.chkEnabled.UseVisualStyleBackColor = true;
             // 
             // chkAllGates
@@ -97,7 +97,7 @@ namespace Port2FA.Manager
             this.chkAllGates.Name = "chkAllGates";
             this.chkAllGates.Size = new System.Drawing.Size(215, 19);
             this.chkAllGates.TabIndex = 3;
-            this.chkAllGates.Text = "Alle Gates (auch später angelegte)";
+            this.chkAllGates.Text = "All Gates (including future ones)";
             this.chkAllGates.UseVisualStyleBackColor = true;
             this.chkAllGates.CheckedChanged += new System.EventHandler(this.chkAllGates_CheckedChanged);
             // 
@@ -111,7 +111,7 @@ namespace Port2FA.Manager
             this.lblHint.Name = "lblHint";
             this.lblHint.Size = new System.Drawing.Size(210, 15);
             this.lblHint.TabIndex = 4;
-            this.lblHint.Text = "Gates, die der Zugang öffnen darf:";
+            this.lblHint.Text = "Gates this access may open:";
             this.lblHint.UseMnemonic = false;
             // 
             // clbGates
@@ -149,7 +149,7 @@ namespace Port2FA.Manager
             this.btnCancel.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnCancel.Size = new System.Drawing.Size(85, 27);
             this.btnCancel.TabIndex = 1;
-            this.btnCancel.Text = "Abbrechen";
+            this.btnCancel.Text = "Cancel";
             this.btnCancel.UseVisualStyleBackColor = true;
             // 
             // btnOk
@@ -180,7 +180,7 @@ namespace Port2FA.Manager
             this.Name = "LeaseEditDialog";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Zugang bearbeiten";
+            this.Text = "Edit Access";
             this.tlpLayout.ResumeLayout(false);
             this.tlpLayout.PerformLayout();
             this.flpButtons.ResumeLayout(false);

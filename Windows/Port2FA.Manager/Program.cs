@@ -10,12 +10,13 @@ namespace Port2FA.Manager
         [STAThread]
         public static void Main()
         {
+            I18n.LoadSaved();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (sender, e) =>
             {
-                UiHelpers.ShowError(null, "Unerwarteter Fehler:", e.Exception);
+                UiHelpers.ShowError(null, I18n.T("Unexpected error:", "Unerwarteter Fehler:"), e.Exception);
             };
 
             try
@@ -27,7 +28,9 @@ namespace Port2FA.Manager
             }
             catch (Exception ex)
             {
-                UiHelpers.ShowError(null, "Der Manager konnte nicht gestartet werden (Konfiguration unter " + ConfigStore.DefaultDirectory() + "):", ex);
+                UiHelpers.ShowError(null, I18n.T(
+                    "The Manager could not be started (configuration under " + ConfigStore.DefaultDirectory() + "):",
+                    "Der Manager konnte nicht gestartet werden (Konfiguration unter " + ConfigStore.DefaultDirectory() + "):"), ex);
             }
         }
     }

@@ -25,10 +25,10 @@ akzeptieren Sie diese Bedingungen vollständig.
 2. PAY-WHAT-YOU-WANT / SPENDENHINWEIS (BUSINESS-EINSATZ)
 Port2FA ist ein Pay-what-you-want-Projekt. Sie dürfen die Software frei nutzen.
 Wenn Sie Port2FA im geschäftlichen Umfeld (Business) einsetzen, bitten wir Sie
-fairerweise um eine Spende von 100 USD pro gesichertem Server an das folgende
-PayPal-Konto:
+fairerweise um eine Spende von 100 USD pro gesichertem Server über:
 
-    PayPal: thomj@hotmail.ch
+    PayPal:          https://paypal.me/thomj73
+    GitHub Sponsors: https://github.com/sponsors/ThomJ73
 
 ------------------------------------------------------------------------------
 ENGLISH SUMMARY (DISCLAIMER & PAY-WHAT-YOU-WANT)
@@ -41,5 +41,6 @@ IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES,
 OR OTHER LIABILITY.
 
 Port2FA is a pay-what-you-want project. If you use Port2FA in a business
-environment, please consider donating $100 USD per secured server via PayPal:
-thomj@hotmail.ch
+environment, please consider donating $100 USD per secured server via:
+    PayPal:          https://paypal.me/thomj73
+    GitHub Sponsors: https://github.com/sponsors/ThomJ73

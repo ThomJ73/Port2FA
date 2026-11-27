@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Port2FA.Core;
 
 namespace Port2FA.Client
 {
@@ -80,7 +81,7 @@ namespace Port2FA.Client
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine("Fehler: " + ex.Message);
+                Console.Error.WriteLine(I18n.T("Error: ", "Fehler: ") + ex.Message);
                 return 1;
             }
         }
@@ -88,12 +89,18 @@ namespace Port2FA.Client
         public static void PrintUsage()
         {
             Console.WriteLine("Port2FA Client");
-            Console.WriteLine("  Port2FAClient.exe                 Fenster öffnen");
-            Console.WriteLine("  Port2FAClient.exe /tray           minimiert im Infobereich starten");
-            Console.WriteLine("  Port2FAClient.exe <p2fa2://...>   Zugang aus Link importieren");
-            Console.WriteLine("  Port2FAClient.exe <datei.p2fa>    Zugang aus Datei importieren");
-            Console.WriteLine("  Port2FAClient.exe /knock          alle Zugänge einmal freischalten (Exitcode 0 = alle ok, 1 = Fehler)");
-            Console.WriteLine("  Port2FAClient.exe /list           Zugänge auflisten (ohne Geheimnisse)");
+            Console.WriteLine(I18n.T("  Port2FAClient.exe                 Open window",
+                                     "  Port2FAClient.exe                 Fenster öffnen"));
+            Console.WriteLine(I18n.T("  Port2FAClient.exe /tray           Start minimized in system tray",
+                                     "  Port2FAClient.exe /tray           minimiert im Infobereich starten"));
+            Console.WriteLine(I18n.T("  Port2FAClient.exe <p2fa2://...>   Import access from link",
+                                     "  Port2FAClient.exe <p2fa2://...>   Zugang aus Link importieren"));
+            Console.WriteLine(I18n.T("  Port2FAClient.exe <file.p2fa>     Import access from file",
+                                     "  Port2FAClient.exe <datei.p2fa>    Zugang aus Datei importieren"));
+            Console.WriteLine(I18n.T("  Port2FAClient.exe /knock          Unlock all entries once (exit code 0 = all ok, 1 = error)",
+                                     "  Port2FAClient.exe /knock          alle Zugänge einmal freischalten (Exitcode 0 = alle ok, 1 = Fehler)"));
+            Console.WriteLine(I18n.T("  Port2FAClient.exe /list           List access entries (without secrets)",
+                                     "  Port2FAClient.exe /list           Zugänge auflisten (ohne Geheimnisse)"));
         }
 
         private static bool LoadConfig(out ClientConfig cfg)
@@ -107,7 +114,7 @@ namespace Port2FA.Client
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine("Konfiguration konnte nicht gelesen werden: " + ex.Message);
+                Console.Error.WriteLine(I18n.T("Configuration could not be read: ", "Konfiguration konnte nicht gelesen werden: ") + ex.Message);
                 return false;
             }
         }
@@ -123,7 +130,7 @@ namespace Port2FA.Client
             if (!LoadConfig(out ClientConfig cfg)) return 1;
             if (cfg.Entries.Count == 0)
             {
-                Console.WriteLine("Keine Zugänge eingerichtet.");
+                Console.WriteLine(I18n.T("No access entries configured.", "Keine Zugänge eingerichtet."));
                 return 1;
             }
             List<AccessEntry> entries = cfg.Entries;
@@ -135,7 +142,7 @@ namespace Port2FA.Client
                 if (r == null)
                 {
                     allOk = false;
-                    Console.WriteLine("{0} ({1}): Fehler", entries[i].Name, ServerText(entries[i]));
+                    Console.WriteLine(I18n.T("{0} ({1}): Error", "{0} ({1}): Fehler"), entries[i].Name, ServerText(entries[i]));
                     continue;
                 }
                 if (!r.IsSuccess) allOk = false;
@@ -149,15 +156,23 @@ namespace Port2FA.Client
             if (!LoadConfig(out ClientConfig cfg)) return 1;
             if (cfg.Entries.Count == 0)
             {
-                Console.WriteLine("Keine Zugänge eingerichtet.");
+                Console.WriteLine(I18n.T("No access entries configured.", "Keine Zugänge eingerichtet."));
                 return 0;
             }
             foreach (AccessEntry e in cfg.Entries)
             {
-                string last = "nie";
+                string last = I18n.T("never", "nie");
                 if (e.LastKnockUtc.Year > 2000) last = e.LastKnockUtc.ToLocalTime().ToString("g");
-                string st = string.IsNullOrEmpty(e.LastStatus) ? "noch nicht freigeschaltet" : e.LastStatus;
-                Console.WriteLine("{0} | {1} | Nr. {2} | {3} | zuletzt: {4}", e.Name, ServerText(e), e.LeaseId, st, last);
+                string st;
+                if (StatusInfo.TryParseOutcome(e.LastOutcome, out KnockOutcome outcome) && outcome != KnockOutcome.Error)
+                {
+                    st = StatusInfo.PlainText(outcome, "", "");
+                }
+                else
+                {
+                    st = string.IsNullOrEmpty(e.LastStatus) ? I18n.T("not yet unlocked", "noch nicht freigeschaltet") : e.LastStatus;
+                }
+                Console.WriteLine(I18n.T("{0} | {1} | ID {2} | {3} | last: {4}", "{0} | {1} | Nr. {2} | {3} | zuletzt: {4}"), e.Name, ServerText(e), e.LeaseId, st, last);
             }
             return 0;
         }

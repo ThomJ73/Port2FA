@@ -18,9 +18,126 @@ class ViewController: NSViewController {
 
     @objc dynamic var context: NSManagedObjectContext! //context fuer cocoa bindings im Viewcontrollergeschmaeus
 
+    // Sprache (Standard: Englisch, umschaltbar ueber Sprachauswahl-Menue)
+    private static let languageDefaultsKey = "Port2FA.Language"
+    private static let supportedLanguages: [(code: String, label: String)] = [
+        ("en", "🇬🇧 English"),
+        ("de", "🇩🇪 Deutsch"),
+        ("fr", "🇫🇷 Français"),
+        ("es", "🇪🇸 Español"),
+        ("it", "🇮🇹 Italiano")
+    ]
+
+    private static let translations: [String: [String: String]] = [
+        "fr": [
+            "stored in Keychain": "enregistré dans le trousseau",
+            "no secret - import link": "aucun secret - importer le lien",
+            "Invalid lease ID": "ID de bail invalide",
+            "Invalid server or port": "Serveur ou port invalide",
+            "No secret in Keychain (import link)": "Aucun secret dans le trousseau (importer le lien)",
+            "No response (server unreachable or access invalid)": "Aucune réponse (serveur inaccessible ou accès invalide)",
+            "Authorized": "Autorisé",
+            "Authorized (new IP)": "Autorisé (nouvelle IP)",
+            "Could not save new secret in Keychain": "Impossible d'enregistrer le nouveau secret dans le trousseau",
+            "Mac clock is out of sync": "L'horloge de ce Mac n'est pas synchronisée",
+            "Access disabled": "Accès désactivé",
+            "Unknown server response": "Réponse inconnue du serveur",
+            "Import Link…": "Importer le lien…",
+            "Please wait": "Veuillez patienter",
+            "A request to the servers is currently in progress. Please try again in a few seconds.": "Une requête vers les serveurs est actuellement en cours. Veuillez réessayer dans quelques secondes.",
+            "Import Port2FA Link": "Importer un lien Port2FA",
+            "Paste the provisioning link (p2fa2://...). The link contains the secret in plain text; it will be stored in the Keychain.": "Collez le lien de configuration (p2fa2://...). Le lien contient le secret en clair ; il sera enregistré dans le trousseau.",
+            "Import": "Importer",
+            "Cancel": "Annuler",
+            "Invalid Link": "Lien invalide",
+            "The link is not a valid p2fa2:// link (host, lease ID, and 32-byte key are required).": "Le lien n'est pas un lien p2fa2:// valide (hôte, ID de bail et clé de 32 octets requis).",
+            "Keychain Error": "Erreur du trousseau",
+            "The secret could not be saved in the Keychain. The lease was not created.": "Le secret n'a pas pu être enregistré dans le trousseau. Le bail n'a pas été créé.",
+            "Imported": "Importé"
+        ],
+        "es": [
+            "stored in Keychain": "guardado en el Llavero",
+            "no secret - import link": "sin secreto - importar enlace",
+            "Invalid lease ID": "ID de concesión no válido",
+            "Invalid server or port": "Servidor o puerto no válido",
+            "No secret in Keychain (import link)": "No hay secreto en el Llavero (importar enlace)",
+            "No response (server unreachable or access invalid)": "Sin respuesta (servidor inaccesible o acceso no válido)",
+            "Authorized": "Autorizado",
+            "Authorized (new IP)": "Autorizado (nueva IP)",
+            "Could not save new secret in Keychain": "No se pudo guardar el nuevo secreto en el Llavero",
+            "Mac clock is out of sync": "El reloj de este Mac no está sincronizado",
+            "Access disabled": "Acceso desactivado",
+            "Unknown server response": "Respuesta desconocida del servidor",
+            "Import Link…": "Importar enlace…",
+            "Please wait": "Espere un momento",
+            "A request to the servers is currently in progress. Please try again in a few seconds.": "Hay una solicitud en curso a los servidores. Inténtelo de nuevo en unos segundos.",
+            "Import Port2FA Link": "Importar enlace Port2FA",
+            "Paste the provisioning link (p2fa2://...). The link contains the secret in plain text; it will be stored in the Keychain.": "Pegue el enlace de aprovisionamiento (p2fa2://...). El enlace contiene el secreto en texto plano; se guardará en el Llavero.",
+            "Import": "Importar",
+            "Cancel": "Cancelar",
+            "Invalid Link": "Enlace no válido",
+            "The link is not a valid p2fa2:// link (host, lease ID, and 32-byte key are required).": "El enlace no es un enlace p2fa2:// válido (se requieren host, ID de concesión y clave de 32 bytes).",
+            "Keychain Error": "Error del Llavero",
+            "The secret could not be saved in the Keychain. The lease was not created.": "No se pudo guardar el secreto en el Llavero. No se creó la concesión.",
+            "Imported": "Importado"
+        ],
+        "it": [
+            "stored in Keychain": "salvato nel Portachiavi",
+            "no secret - import link": "nessun segreto - importa link",
+            "Invalid lease ID": "ID lease non valido",
+            "Invalid server or port": "Server o porta non validi",
+            "No secret in Keychain (import link)": "Nessun segreto nel Portachiavi (importa link)",
+            "No response (server unreachable or access invalid)": "Nessuna risposta (server irraggiungibile o accesso non valido)",
+            "Authorized": "Autorizzato",
+            "Authorized (new IP)": "Autorizzato (nuovo IP)",
+            "Could not save new secret in Keychain": "Impossibile salvare il nuovo segreto nel Portachiavi",
+            "Mac clock is out of sync": "L'orologio di questo Mac non è sincronizzato",
+            "Access disabled": "Accesso disattivato",
+            "Unknown server response": "Risposta sconosciuta dal server",
+            "Import Link…": "Importa link…",
+            "Please wait": "Attendere prego",
+            "A request to the servers is currently in progress. Please try again in a few seconds.": "È attualmente in corso una richiesta ai server. Riprova tra qualche secondo.",
+            "Import Port2FA Link": "Importa link Port2FA",
+            "Paste the provisioning link (p2fa2://...). The link contains the secret in plain text; it will be stored in the Keychain.": "Incolla il link di configurazione (p2fa2://...). Il link contiene il segreto in chiaro; verrà salvato nel Portachiavi.",
+            "Import": "Importa",
+            "Cancel": "Annulla",
+            "Invalid Link": "Link non valido",
+            "The link is not a valid p2fa2:// link (host, lease ID, and 32-byte key are required).": "Il link non è un link p2fa2:// valido (sono richiesti host, ID lease e chiave a 32 byte).",
+            "Keychain Error": "Errore del Portachiavi",
+            "The secret could not be saved in the Keychain. The lease was not created.": "Impossibile salvare il segreto nel Portachiavi. Il lease non è stato creato.",
+            "Imported": "Importato"
+        ]
+    ]
+
+    private var currentLanguage: String {
+        get {
+            let code = UserDefaults.standard.string(forKey: ViewController.languageDefaultsKey) ?? "en"
+            return ViewController.supportedLanguages.contains(where: { $0.code == code }) ? code : "en"
+        }
+        set {
+            let valid = ViewController.supportedLanguages.contains(where: { $0.code == newValue }) ? newValue : "en"
+            UserDefaults.standard.set(valid, forKey: ViewController.languageDefaultsKey)
+        }
+    }
+
+    private func t(_ en: String, _ de: String) -> String {
+        switch currentLanguage {
+        case "de":
+            return de
+        case "fr", "es", "it":
+            return ViewController.translations[currentLanguage]?[en] ?? en
+        default:
+            return en
+        }
+    }
+
     // Platzhalter statt Geheimnis (Spalte "Passwort" in der Tabelle)
-    private let secretPlaceholderText = "gespeichert in Schluesselbund"
-    private let noSecretText = "kein Geheimnis - Link importieren"
+    private var secretPlaceholderText: String {
+        return t("stored in Keychain", "gespeichert in Schlüsselbund")
+    }
+    private var noSecretText: String {
+        return t("no secret - import link", "kein Geheimnis - Link importieren")
+    }
 
     private let knockClient = KnockClient()
     private var isKnocking = false          // nie zwei Laeufe parallel
@@ -30,7 +147,8 @@ class ViewController: NSViewController {
     private var ignoreFirstPathUpdate = true
     private var debounceItem: DispatchWorkItem?
     private var periodicTimer: Timer?
-    private var importButton: NSButton?
+    private var btnImport: NSButton?
+    private var popLanguage: NSPopUpButton?
 
     private let statusDateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -199,12 +317,12 @@ class ViewController: NSViewController {
         let portText = stringValue(lease, "lease_port")
 
         guard let leaseId = UInt32(idText) else {
-            setStatus(lease, "Ungueltige Lease-Id")
+            setStatus(lease, t("Invalid lease ID", "Ungültige Lease-ID"))
             done()
             return
         }
         guard !host.isEmpty, let port = UInt16(portText), port > 0 else {
-            setStatus(lease, "Ungueltiger Server oder Port")
+            setStatus(lease, t("Invalid server or port", "Ungültiger Server oder Port"))
             done()
             return
         }
@@ -215,7 +333,7 @@ class ViewController: NSViewController {
             if stringValue(lease, "lease_passwort") != noSecretText {
                 lease.setValue(noSecretText, forKey: "lease_passwort")
             }
-            setStatus(lease, "Kein Geheimnis im Schluesselbund (Link importieren)")
+            setStatus(lease, t("No secret in Keychain (import link)", "Kein Geheimnis im Schlüsselbund (Link importieren)"))
             done()
             return
         }
@@ -237,25 +355,25 @@ class ViewController: NSViewController {
             return
         }
         guard let r = response else {
-            setStatus(lease, "Keine Antwort (Server nicht erreichbar oder Zugang ungueltig)")
+            setStatus(lease, t("No response (server unreachable or access invalid)", "Keine Antwort (Server nicht erreichbar oder Zugang ungültig)"))
             return
         }
         switch r.status {
         case Port2FA.statusOK:
-            setStatus(lease, "Freigeschaltet")
+            setStatus(lease, t("Authorized", "Freigeschaltet"))
         case Port2FA.statusNew:
             // Neues Geheimnis SOFORT im Schluesselbund speichern, erst danach die Anzeige aktualisieren
             if let newSecret = r.newSecret, newSecret.count == Port2FA.secretLength, Keychain.save(secret: newSecret, account: account) {
-                setStatus(lease, "Freigeschaltet (neue IP)")
+                setStatus(lease, t("Authorized (new IP)", "Freigeschaltet (neue IP)"))
             } else {
-                setStatus(lease, "Neues Geheimnis konnte nicht im Schluesselbund gespeichert werden")
+                setStatus(lease, t("Could not save new secret in Keychain", "Neues Geheimnis konnte nicht im Schlüsselbund gespeichert werden"))
             }
         case Port2FA.statusClock:
-            setStatus(lease, "Uhrzeit dieses Macs stimmt nicht")
+            setStatus(lease, t("Mac clock is out of sync", "Uhrzeit dieses Macs stimmt nicht"))
         case Port2FA.statusDisabled:
-            setStatus(lease, "Zugang deaktiviert")
+            setStatus(lease, t("Access disabled", "Zugang deaktiviert"))
         default:
-            setStatus(lease, "Unbekannte Antwort des Servers")
+            setStatus(lease, t("Unknown server response", "Unbekannte Antwort des Servers"))
         }
     }
 
@@ -320,25 +438,59 @@ class ViewController: NSViewController {
         // Fensterinhalt 736 x 350 (Cocoa-Koordinaten, Ursprung unten links). Frei ist der Streifen
         // oberhalb der Tabellen-Beschriftung rechts von "Leases aktualisieren" (x 20-150) und
         // oberhalb der Buttons "Neuer Lease"/"Lease loeschen"/"Speichern" (y 263-286).
-        let button = NSButton(title: "Link importieren...", target: self, action: #selector(importLinkClicked(_:)))
-        button.bezelStyle = .rounded
-        button.frame = NSRect(x: 280, y: 300, width: 200, height: 24)
-        button.autoresizingMask = [.maxXMargin, .minYMargin]
-        view.addSubview(button)
-        importButton = button
+        let importBtn = NSButton(title: "", target: self, action: #selector(importLinkClicked(_:)))
+        importBtn.bezelStyle = .rounded
+        importBtn.frame = NSRect(x: 280, y: 300, width: 200, height: 24)
+        importBtn.autoresizingMask = [.maxXMargin, .minYMargin]
+        view.addSubview(importBtn)
+        btnImport = importBtn
+
+        let langPop = NSPopUpButton(frame: NSRect(x: 566, y: 300, width: 150, height: 24), pullsDown: false)
+        langPop.autoresizingMask = [.maxXMargin, .minYMargin]
+        for lang in ViewController.supportedLanguages {
+            langPop.addItem(withTitle: lang.label)
+        }
+        langPop.target = self
+        langPop.action = #selector(languageChanged(_:))
+        view.addSubview(langPop)
+        popLanguage = langPop
+
+        updateLanguageUI()
+    }
+
+    private func updateLanguageUI() {
+        btnImport?.title = t("Import Link…", "Link importieren…")
+        if let index = ViewController.supportedLanguages.firstIndex(where: { $0.code == currentLanguage }) {
+            popLanguage?.selectItem(at: index)
+        }
+    }
+
+    @objc private func languageChanged(_ sender: NSPopUpButton) {
+        let index = sender.indexOfSelectedItem
+        if index >= 0 && index < ViewController.supportedLanguages.count {
+            currentLanguage = ViewController.supportedLanguages[index].code
+            updateLanguageUI()
+        }
     }
 
     @objc private func importLinkClicked(_ sender: Any?) {
         if isKnocking {
-            showMessage(title: "Bitte kurz warten", text: "Gerade laeuft eine Anfrage an die Server. Bitte versuchen Sie es in einigen Sekunden erneut.", style: .informational)
+            showMessage(
+                title: t("Please wait", "Bitte kurz warten"),
+                text: t("A request to the servers is currently in progress. Please try again in a few seconds.", "Gerade läuft eine Anfrage an die Server. Bitte versuchen Sie es in einigen Sekunden erneut."),
+                style: .informational
+            )
             return
         }
 
         let alert = NSAlert()
-        alert.messageText = "Port2FA-Link importieren"
-        alert.informativeText = "Fuegen Sie den Bereitstellungs-Link (p2fa2://...) ein. Der Link enthaelt das Geheimnis im Klartext; es wird im Schluesselbund abgelegt."
-        alert.addButton(withTitle: "Importieren")
-        alert.addButton(withTitle: "Abbrechen")
+        alert.messageText = t("Import Port2FA Link", "Port2FA-Link importieren")
+        alert.informativeText = t(
+            "Paste the provisioning link (p2fa2://...). The link contains the secret in plain text; it will be stored in the Keychain.",
+            "Fügen Sie den Bereitstellungs-Link (p2fa2://...) ein. Der Link enthält das Geheimnis im Klartext; es wird im Schlüsselbund abgelegt."
+        )
+        alert.addButton(withTitle: t("Import", "Importieren"))
+        alert.addButton(withTitle: t("Cancel", "Abbrechen"))
         alert.alertStyle = .informational
 
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 440, height: 24))
@@ -359,7 +511,11 @@ class ViewController: NSViewController {
 
     private func importLink(_ input: String, clearPasteboardIfEqual pasteboardText: String) {
         guard let link = Port2FA.parseLink(input) else {
-            showMessage(title: "Ungueltiger Link", text: "Der Link ist kein gueltiger p2fa2://-Link (Host, Lease-Id und 32-Byte-Schluessel werden benoetigt).", style: .critical)
+            showMessage(
+                title: t("Invalid Link", "Ungültiger Link"),
+                text: t("The link is not a valid p2fa2:// link (host, lease ID, and 32-byte key are required).", "Der Link ist kein gültiger p2fa2://-Link (Host, Lease-ID und 32-Byte-Schlüssel werden benötigt)."),
+                style: .critical
+            )
             return
         }
         guard let ctx = context else {
@@ -369,7 +525,11 @@ class ViewController: NSViewController {
         // 1. Geheimnis zuerst im Schluesselbund ablegen; scheitert das, bleibt Core Data unveraendert
         let account = Keychain.account(host: link.host, port: link.port, leaseId: link.id)
         guard Keychain.save(secret: link.secret, account: account) else {
-            showMessage(title: "Schluesselbund-Fehler", text: "Das Geheimnis konnte nicht im Schluesselbund gespeichert werden. Der Lease wurde nicht angelegt.", style: .critical)
+            showMessage(
+                title: t("Keychain Error", "Schlüsselbund-Fehler"),
+                text: t("The secret could not be saved in the Keychain. The lease was not created.", "Das Geheimnis konnte nicht im Schlüsselbund gespeichert werden. Der Lease wurde nicht angelegt."),
+                style: .critical
+            )
             return
         }
 
@@ -399,7 +559,7 @@ class ViewController: NSViewController {
         target.setValue(link.host, forKey: "lease_server")
         target.setValue(String(link.port), forKey: "lease_port")
         target.setValue(secretPlaceholderText, forKey: "lease_passwort")
-        target.setValue("Importiert (\(stamp))", forKey: "lease_leasedate")
+        target.setValue("\(t("Imported", "Importiert")) (\(stamp))", forKey: "lease_leasedate")
         saveIfNeeded()
         refreshTable()
 

@@ -27,6 +27,7 @@ namespace Port2FA.Manager
             this.ucStatusTab = new Port2FA.Manager.StatusTab();
             this.tlpFooter = new System.Windows.Forms.TableLayoutPanel();
             this.lblFooter = new System.Windows.Forms.Label();
+            this.btnLanguage = new System.Windows.Forms.Button();
             this.btnDonate = new System.Windows.Forms.Button();
             this.tlpLayout.SuspendLayout();
             this.tabMain.SuspendLayout();
@@ -71,7 +72,7 @@ namespace Port2FA.Manager
             this.tpLeases.Padding = new System.Windows.Forms.Padding(4);
             this.tpLeases.Size = new System.Drawing.Size(986, 532);
             this.tpLeases.TabIndex = 0;
-            this.tpLeases.Text = "Zugänge";
+            this.tpLeases.Text = "Accesses";
             this.tpLeases.UseVisualStyleBackColor = true;
             // 
             // ucLeasesTab
@@ -111,7 +112,7 @@ namespace Port2FA.Manager
             this.tpStatus.Padding = new System.Windows.Forms.Padding(4);
             this.tpStatus.Size = new System.Drawing.Size(986, 532);
             this.tpStatus.TabIndex = 2;
-            this.tpStatus.Text = "Status && Prüfung";
+            this.tpStatus.Text = "Status && Check";
             this.tpStatus.UseVisualStyleBackColor = true;
             // 
             // ucStatusTab
@@ -126,11 +127,13 @@ namespace Port2FA.Manager
             // tlpFooter
             // 
             this.tlpFooter.AutoSize = true;
-            this.tlpFooter.ColumnCount = 2;
+            this.tlpFooter.ColumnCount = 3;
             this.tlpFooter.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tlpFooter.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
+            this.tlpFooter.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpFooter.Controls.Add(this.lblFooter, 0, 0);
-            this.tlpFooter.Controls.Add(this.btnDonate, 1, 0);
+            this.tlpFooter.Controls.Add(this.btnLanguage, 1, 0);
+            this.tlpFooter.Controls.Add(this.btnDonate, 2, 0);
             this.tlpFooter.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpFooter.Location = new System.Drawing.Point(3, 566);
             this.tlpFooter.Name = "tlpFooter";
@@ -147,19 +150,31 @@ namespace Port2FA.Manager
             this.lblFooter.Location = new System.Drawing.Point(3, 0);
             this.lblFooter.Name = "lblFooter";
             this.lblFooter.Padding = new System.Windows.Forms.Padding(4, 6, 4, 4);
-            this.lblFooter.Size = new System.Drawing.Size(810, 31);
+            this.lblFooter.Size = new System.Drawing.Size(784, 31);
             this.lblFooter.TabIndex = 0;
-            this.lblFooter.Text = "Konfiguration: –  –  Der Dienst übernimmt Änderungen automatisch (ca. 2 s), ein Neustart ist nie nötig.";
+            this.lblFooter.Text = "Configuration: –  –  The service applies changes automatically (~2 s), a restart is never needed.";
+            // 
+            // btnLanguage
+            // 
+            this.btnLanguage.AutoSize = true;
+            this.btnLanguage.Location = new System.Drawing.Point(793, 3);
+            this.btnLanguage.Name = "btnLanguage";
+            this.btnLanguage.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.btnLanguage.Size = new System.Drawing.Size(110, 25);
+            this.btnLanguage.TabIndex = 1;
+            this.btnLanguage.Text = "Language: EN";
+            this.btnLanguage.UseVisualStyleBackColor = true;
+            this.btnLanguage.Click += new System.EventHandler(this.btnLanguage_Click);
             // 
             // btnDonate
             // 
             this.btnDonate.AutoSize = true;
-            this.btnDonate.Location = new System.Drawing.Point(819, 3);
+            this.btnDonate.Location = new System.Drawing.Point(909, 3);
             this.btnDonate.Name = "btnDonate";
             this.btnDonate.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            this.btnDonate.Size = new System.Drawing.Size(172, 25);
-            this.btnDonate.TabIndex = 1;
-            this.btnDonate.Text = "Donate / Spenden (PayPal)";
+            this.btnDonate.Size = new System.Drawing.Size(82, 25);
+            this.btnDonate.TabIndex = 2;
+            this.btnDonate.Text = "Donate";
             this.btnDonate.UseVisualStyleBackColor = true;
             this.btnDonate.Click += new System.EventHandler(this.btnDonate_Click);
             // 
@@ -197,6 +212,7 @@ namespace Port2FA.Manager
         private Port2FA.Manager.StatusTab ucStatusTab;
         private System.Windows.Forms.TableLayoutPanel tlpFooter;
         private System.Windows.Forms.Label lblFooter;
+        private System.Windows.Forms.Button btnLanguage;
         private System.Windows.Forms.Button btnDonate;
     }
 }

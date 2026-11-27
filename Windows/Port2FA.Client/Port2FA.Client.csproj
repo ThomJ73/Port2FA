@@ -15,6 +15,7 @@
     <Deterministic>true</Deterministic>
     <LangVersion>latest</LangVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>keyring.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -48,6 +49,9 @@
     <Compile Include="..\SharedAssemblyInfo.cs">
       <Link>SharedAssemblyInfo.cs</Link>
     </Compile>
+    <Compile Include="..\SharedLanguageMenu.cs">
+      <Link>SharedLanguageMenu.cs</Link>
+    </Compile>
     <Compile Include="ClientStore.cs" />
     <Compile Include="CliMode.cs" />
     <Compile Include="ImportHelper.cs" />
@@ -72,6 +76,7 @@
   <ItemGroup>
     <None Include="App.config" />
     <None Include="app.manifest" />
+    <None Include="keyring.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Port2FA.Core\Port2FA.Core.csproj">

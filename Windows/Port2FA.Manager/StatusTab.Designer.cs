@@ -74,7 +74,7 @@ namespace Port2FA.Manager
             this.grpService.Size = new System.Drawing.Size(954, 65);
             this.grpService.TabIndex = 0;
             this.grpService.TabStop = false;
-            this.grpService.Text = "Dienst";
+            this.grpService.Text = "Service";
             // 
             // flpServiceRow
             // 
@@ -97,7 +97,7 @@ namespace Port2FA.Manager
             this.lblServiceCaption.Name = "lblServiceCaption";
             this.lblServiceCaption.Size = new System.Drawing.Size(145, 15);
             this.lblServiceCaption.TabIndex = 0;
-            this.lblServiceCaption.Text = "Dienst \"Port2FAService\":";
+            this.lblServiceCaption.Text = "Service \"Port2FAService\":";
             this.lblServiceCaption.UseMnemonic = false;
             // 
             // lblServiceStatus
@@ -109,7 +109,7 @@ namespace Port2FA.Manager
             this.lblServiceStatus.Name = "lblServiceStatus";
             this.lblServiceStatus.Size = new System.Drawing.Size(102, 15);
             this.lblServiceStatus.TabIndex = 1;
-            this.lblServiceStatus.Text = "wird ermittelt …";
+            this.lblServiceStatus.Text = "checking …";
             this.lblServiceStatus.UseMnemonic = false;
             // 
             // btnStart
@@ -122,7 +122,7 @@ namespace Port2FA.Manager
             this.btnStart.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnStart.Size = new System.Drawing.Size(68, 27);
             this.btnStart.TabIndex = 2;
-            this.btnStart.Text = "Starten";
+            this.btnStart.Text = "Start";
             this.btnStart.UseVisualStyleBackColor = true;
             this.btnStart.Click += new System.EventHandler(this.btnStart_Click);
             // 
@@ -136,7 +136,7 @@ namespace Port2FA.Manager
             this.btnStop.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnStop.Size = new System.Drawing.Size(75, 27);
             this.btnStop.TabIndex = 3;
-            this.btnStop.Text = "Beenden";
+            this.btnStop.Text = "Stop";
             this.btnStop.UseVisualStyleBackColor = true;
             this.btnStop.Click += new System.EventHandler(this.btnStop_Click);
             // 
@@ -150,7 +150,7 @@ namespace Port2FA.Manager
             this.grpRules.Size = new System.Drawing.Size(954, 173);
             this.grpRules.TabIndex = 1;
             this.grpRules.TabStop = false;
-            this.grpRules.Text = "Vorhandene Firewall-Regeln (Präfix \"!Port2FA_\")";
+            this.grpRules.Text = "Existing Firewall Rules (Prefix \"!Port2FA_\")";
             // 
             // tlpRules
             // 
@@ -187,7 +187,7 @@ namespace Port2FA.Manager
             this.btnRules.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnRules.Size = new System.Drawing.Size(145, 27);
             this.btnRules.TabIndex = 0;
-            this.btnRules.Text = "Regeln aktualisieren";
+            this.btnRules.Text = "Refresh Rules";
             this.btnRules.UseVisualStyleBackColor = true;
             this.btnRules.Click += new System.EventHandler(this.btnRules_Click);
             // 
@@ -222,7 +222,7 @@ namespace Port2FA.Manager
             this.grpCheck.Size = new System.Drawing.Size(954, 264);
             this.grpCheck.TabIndex = 2;
             this.grpCheck.TabStop = false;
-            this.grpCheck.Text = "Prüfung";
+            this.grpCheck.Text = "Check";
             // 
             // tlpCheck
             // 
@@ -248,7 +248,7 @@ namespace Port2FA.Manager
             this.btnCheck.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnCheck.Size = new System.Drawing.Size(115, 27);
             this.btnCheck.TabIndex = 0;
-            this.btnCheck.Text = "Firewall prüfen";
+            this.btnCheck.Text = "Check Firewall";
             this.btnCheck.UseVisualStyleBackColor = true;
             this.btnCheck.Click += new System.EventHandler(this.btnCheck_Click);
             // 

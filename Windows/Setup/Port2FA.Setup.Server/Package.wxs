@@ -7,13 +7,15 @@
            Version="2.0.0.0"
            UpgradeCode="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9001"
            Scope="perMachine"
-           Language="1031">
+           Language="1033">
 
-    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von [ProductName] ist bereits installiert." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <ui:WixUI Id="WixUI_Minimal" />
+    <ui:WixUI Id="WixUI_FeatureTree" />
     <WixVariable Id="WixUILicenseRtf" Value="..\License.rtf" />
+    <Icon Id="ManagerIcon.ico" SourceFile="..\..\Port2FA.Manager\lock48.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ManagerIcon.ico" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="Port2FA" />
@@ -23,9 +25,20 @@
       <Directory Id="AppMenuFolder" Name="Port2FA" />
     </StandardDirectory>
 
-    <Feature Id="MainFeature" Title="Port2FA Server (Dienst &amp; Manager)" Level="1">
+    <Feature Id="MainFeature"
+             Title="Port2FA Server (Service &amp; Manager)"
+             Description="Installs the Port2FA Windows Service and Manager (default language: English)."
+             Level="1"
+             AllowAbsent="no">
       <ComponentGroupRef Id="ServerComponents" />
       <ComponentRef Id="ManagerShortcutComponent" />
+
+      <Feature Id="GermanLanguageFeature"
+               Title="Default App Language: German (Deutsch)"
+               Description="Sets German (Deutsch) as the default UI language for Port2FA. Can also be switched anytime inside the app."
+               Level="1000">
+        <ComponentRef Id="GermanLanguageComponent" />
+      </Feature>
     </Feature>
 
     <ComponentGroup Id="ServerComponents" Directory="INSTALLFOLDER">
@@ -33,8 +46,8 @@
         <File Id="Port2FAServiceExe" Source="..\..\Port2FA.Service\bin\Release\Port2FAService.exe" KeyPath="yes" />
         <ServiceInstall Id="InstallPort2FAService"
                         Name="Port2FAService"
-                        DisplayName="Port2FA Torwächter"
-                        Description="Schaltet Ports per Windows-Firewall nur für Clients frei, die sich per authentifiziertem UDP-Klopf-Paket angemeldet haben."
+                        DisplayName="Port2FA Gatekeeper"
+                        Description="Opens configured Windows Firewall ports only for clients authenticated via UDP knock packets."
                         Type="ownProcess"
                         Start="auto"
                         Account="LocalSystem"
@@ -75,12 +88,17 @@
       </Component>
     </ComponentGroup>
 
+    <Component Id="GermanLanguageComponent" Directory="INSTALLFOLDER" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9017">
+      <RegistryValue Root="HKLM" Key="Software\Port2FA" Name="Language" Type="string" Value="de" KeyPath="yes" />
+    </Component>
+
     <Component Id="ManagerShortcutComponent" Directory="AppMenuFolder" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9016">
       <Shortcut Id="ManagerStartMenuShortcut"
                 Name="Port2FA Manager"
-                Description="Verwaltungsoberfläche für Port2FA Server"
+                Description="Management console for Port2FA Server"
                 Target="[INSTALLFOLDER]Port2FAManager.exe"
-                WorkingDirectory="INSTALLFOLDER" />
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="ManagerIcon.ico" />
       <RemoveFolder Id="RemoveAppMenuFolder" On="uninstall" />
       <RegistryValue Root="HKCU" Key="Software\Port2FA\Server" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
     </Component>

@@ -77,7 +77,7 @@ namespace Port2FA.Client
             this.lblLinkPrompt.Name = "lblLinkPrompt";
             this.lblLinkPrompt.Size = new System.Drawing.Size(296, 15);
             this.lblLinkPrompt.TabIndex = 0;
-            this.lblLinkPrompt.Text = "Zugangs-Link (p2fa2://…) einfügen oder Datei wählen:";
+            this.lblLinkPrompt.Text = "Paste access link (p2fa2://…) or choose a file:";
             // 
             // tlLinkRow
             // 
@@ -115,7 +115,7 @@ namespace Port2FA.Client
             this.btnPaste.Name = "btnPaste";
             this.btnPaste.Size = new System.Drawing.Size(66, 25);
             this.btnPaste.TabIndex = 1;
-            this.btnPaste.Text = "Einfügen";
+            this.btnPaste.Text = "Paste";
             this.btnPaste.UseVisualStyleBackColor = true;
             // 
             // btnFile
@@ -125,7 +125,7 @@ namespace Port2FA.Client
             this.btnFile.Name = "btnFile";
             this.btnFile.Size = new System.Drawing.Size(60, 25);
             this.btnFile.TabIndex = 2;
-            this.btnFile.Text = "Datei…";
+            this.btnFile.Text = "File…";
             this.btnFile.UseVisualStyleBackColor = true;
             // 
             // lblInfo
@@ -138,7 +138,7 @@ namespace Port2FA.Client
             this.lblInfo.Name = "lblInfo";
             this.lblInfo.Size = new System.Drawing.Size(316, 15);
             this.lblInfo.TabIndex = 2;
-            this.lblInfo.Text = "Der Link wird aus Sicherheitsgründen verdeckt angezeigt.";
+            this.lblInfo.Text = "The link is hidden for security reasons.";
             // 
             // lblNamePrompt
             // 
@@ -148,7 +148,7 @@ namespace Port2FA.Client
             this.lblNamePrompt.Name = "lblNamePrompt";
             this.lblNamePrompt.Size = new System.Drawing.Size(84, 15);
             this.lblNamePrompt.TabIndex = 3;
-            this.lblNamePrompt.Text = "Anzeigename:";
+            this.lblNamePrompt.Text = "Display name:";
             // 
             // txtName
             // 
@@ -178,7 +178,7 @@ namespace Port2FA.Client
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(78, 25);
             this.btnCancel.TabIndex = 1;
-            this.btnCancel.Text = "Abbrechen";
+            this.btnCancel.Text = "Cancel";
             this.btnCancel.UseVisualStyleBackColor = true;
             // 
             // btnOk
@@ -189,7 +189,7 @@ namespace Port2FA.Client
             this.btnOk.Name = "btnOk";
             this.btnOk.Size = new System.Drawing.Size(84, 25);
             this.btnOk.TabIndex = 0;
-            this.btnOk.Text = "Importieren";
+            this.btnOk.Text = "Import";
             this.btnOk.UseVisualStyleBackColor = true;
             // 
             // ImportDialog
@@ -207,7 +207,7 @@ namespace Port2FA.Client
             this.Name = "ImportDialog";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Zugang importieren";
+            this.Text = "Import Access";
             this.tlMain.ResumeLayout(false);
             this.tlMain.PerformLayout();
             this.tlLinkRow.ResumeLayout(false);

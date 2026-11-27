@@ -22,22 +22,24 @@ namespace Port2FA.Client
         {
             if (!string.IsNullOrEmpty(saveError))
             {
-                return "Freigeschaltet, aber das neue Geheimnis konnte NICHT gespeichert werden: " + saveError;
+                return I18n.T("Unlocked, but the new secret could NOT be saved: ",
+                              "Freigeschaltet, aber das neue Geheimnis konnte NICHT gespeichert werden: ") + saveError;
             }
             switch (outcome)
             {
                 case KnockOutcome.Ok:
-                    return "Freigeschaltet";
+                    return I18n.T("Unlocked", "Freigeschaltet");
                 case KnockOutcome.NewSecret:
-                    return "Freigeschaltet (neue IP)";
+                    return I18n.T("Unlocked (new IP)", "Freigeschaltet (neue IP)");
                 case KnockOutcome.ClockSkew:
-                    return "Uhrzeit dieses Geräts stimmt nicht";
+                    return I18n.T("Device clock out of sync", "Uhrzeit dieses Geräts stimmt nicht");
                 case KnockOutcome.Disabled:
-                    return "Zugang deaktiviert";
+                    return I18n.T("Access disabled", "Zugang deaktiviert");
                 case KnockOutcome.NoReply:
-                    return "Keine Antwort (Server nicht erreichbar oder Zugang ungültig)";
+                    return I18n.T("No reply (server unreachable or access invalid)",
+                                  "Keine Antwort (Server nicht erreichbar oder Zugang ungültig)");
                 default:
-                    return string.IsNullOrWhiteSpace(message) ? "Unbekannter Fehler" : message.Trim();
+                    return string.IsNullOrWhiteSpace(message) ? I18n.T("Unknown error", "Unbekannter Fehler") : message.Trim();
             }
         }
 
@@ -146,7 +148,8 @@ namespace Port2FA.Client
             {
                 if (secret != null) Array.Clear(secret, 0, secret.Length);
                 rep.Outcome = KnockOutcome.Error;
-                rep.Message = "Geheimnis nicht lesbar (anderer Windows-Benutzer oder Zugang beschädigt). Bitte den Zugang neu importieren.";
+                rep.Message = I18n.T("Secret unreadable (different Windows user or corrupted entry). Please re-import the access entry.",
+                                     "Geheimnis nicht lesbar (anderer Windows-Benutzer oder Zugang beschädigt). Bitte den Zugang neu importieren.");
                 PersistStatus(rep);
                 return rep;
             }
@@ -161,7 +164,7 @@ namespace Port2FA.Client
                 res = new KnockResult
                 {
                     Outcome = KnockOutcome.Error,
-                    Message = "Unerwarteter Fehler (" + ex.GetType().Name + ")."
+                    Message = string.Format(I18n.T("Unexpected error ({0}).", "Unerwarteter Fehler ({0})."), ex.GetType().Name)
                 };
             }
             finally
@@ -179,7 +182,7 @@ namespace Port2FA.Client
                 {
                     if (res.NewSecret == null || res.NewSecret.Length != Protocol.SecretLength)
                     {
-                        throw new InvalidOperationException("Ungültiges neues Geheimnis erhalten.");
+                        throw new InvalidOperationException(I18n.T("Invalid new secret received.", "Ungültiges neues Geheimnis erhalten."));
                     }
                     string prot = SecretProtector.Protect(res.NewSecret, DataProtectionScope.CurrentUser);
                     bool found = false;
@@ -195,7 +198,7 @@ namespace Port2FA.Client
                             }
                         }
                     });
-                    if (!found) rep.Message = "Zugang wurde inzwischen entfernt.";
+                    if (!found) rep.Message = I18n.T("Access entry was removed in the meantime.", "Zugang wurde inzwischen entfernt.");
                 }
                 catch (Exception ex)
                 {
@@ -258,7 +261,7 @@ namespace Port2FA.Client
                             Key = entries[i].Key(),
                             Name = entries[i].Name,
                             Outcome = KnockOutcome.Error,
-                            Message = "Unerwarteter Fehler (" + ex.GetType().Name + ")."
+                            Message = string.Format(I18n.T("Unexpected error ({0}).", "Unerwarteter Fehler ({0})."), ex.GetType().Name)
                         };
                     }
                     reps[i] = r;

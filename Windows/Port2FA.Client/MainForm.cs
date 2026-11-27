@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using Port2FA.Core;
+using Port2FA.Ui;
 
 namespace Port2FA.Client
 {
@@ -36,6 +37,9 @@ namespace Port2FA.Client
         private bool _alertOpen;
         private int _okCount;
         private int _totalCount;
+        private bool _hasStatusMessage;
+        private DateTime _lastRunTime;
+        private bool _lastRunFailed;
         private readonly string _initialImport = "";
 
         public MainForm()
@@ -71,6 +75,7 @@ namespace Port2FA.Client
             btnKnock.Click += OnKnockClick;
             btnImport.Click += OnImportClick;
             btnRemove.Click += OnRemoveClick;
+            btnLanguage.Click += btnLanguage_Click;
             chkAuto.CheckedChanged += OnSettingsChanged;
             numInterval.ValueChanged += OnSettingsChanged;
             chkStart.CheckedChanged += OnStartWithWindowsChanged;
@@ -116,6 +121,66 @@ namespace Port2FA.Client
         {
             if (IsDesignTime) return;
             base.OnLoad(e);
+            I18n.LanguageChanged -= OnLanguageChanged;
+            I18n.LanguageChanged += OnLanguageChanged;
+            ApplyLanguage();
+        }
+
+        private void btnLanguage_Click(object sender, EventArgs e)
+        {
+            LanguageMenu.ShowPopup(btnLanguage);
+        }
+
+        private void OnLanguageChanged(object sender, EventArgs e)
+        {
+            if (InvokeRequired)
+            {
+                BeginInvokeSafe(ApplyLanguage);
+                return;
+            }
+            ApplyLanguage();
+        }
+
+        private void ApplyLanguage()
+        {
+            colName.Text = I18n.T("Name", "Name");
+            colServer.Text = I18n.T("Server:Port", "Server:Port");
+            colStatus.Text = I18n.T("Status", "Status");
+            colLast.Text = I18n.T("Last", "Zuletzt");
+
+            btnKnock.Text = I18n.T("Unlock now", "Jetzt freischalten");
+            btnImport.Text = I18n.T("Import…", "Importieren…");
+            btnRemove.Text = I18n.T("Remove", "Entfernen");
+
+            chkAuto.Text = I18n.T("Auto unlock, every", "Automatisch freischalten, alle");
+            lblMinutes.Text = I18n.T("min (and on network change)", "Min. (und bei Netzwerkänderung)");
+            chkStart.Text = I18n.T("Start with Windows", "Mit Windows starten");
+
+            miListKnock.Text = I18n.T("Unlock now", "Jetzt freischalten");
+            miListRemove.Text = I18n.T("Remove", "Entfernen");
+            miTrayOpen.Text = I18n.T("Open", "Öffnen");
+            miTrayKnock.Text = I18n.T("Unlock now", "Jetzt freischalten");
+            miTrayExit.Text = I18n.T("Exit", "Beenden");
+
+            LanguageMenu.ApplyButton(btnLanguage);
+
+            if (_lastRunTime != DateTime.MinValue)
+            {
+                SetStatusLine(
+                    string.Format(
+                        I18n.T("Last run: {0} – {1} of {2} unlocked.", "Letzter Lauf: {0} – {1} von {2} freigeschaltet."),
+                        _lastRunTime.ToString("T"), _okCount, _totalCount),
+                    _okCount == _totalCount && !_lastRunFailed ? StatusKind.Good : StatusKind.Warn);
+            }
+            else if (!_hasStatusMessage)
+            {
+                lblStatus.Text = I18n.T("Ready.", "Bereit.");
+            }
+
+            if (_started)
+            {
+                RefreshList();
+            }
         }
 
         protected override void OnShown(EventArgs e)
@@ -140,7 +205,10 @@ namespace Port2FA.Client
                     _hintShown = true;
                     try
                     {
-                        trayIcon.ShowBalloonTip(4000, AppTitle, "Port2FA läuft weiter im Infobereich. Zum Beenden: Rechtsklick auf das Symbol → Beenden.", ToolTipIcon.Info);
+                        trayIcon.ShowBalloonTip(4000, AppTitle,
+                            I18n.T("Port2FA keeps running in the system tray. To exit: right-click the tray icon → Exit.",
+                                   "Port2FA läuft weiter im Infobereich. Zum Beenden: Rechtsklick auf das Symbol → Beenden."),
+                            ToolTipIcon.Info);
                     }
                     catch
                     {
@@ -160,6 +228,7 @@ namespace Port2FA.Client
             }
             try
             {
+                I18n.LanguageChanged -= OnLanguageChanged;
                 NetworkChange.NetworkAddressChanged -= OnNetworkAddressChanged;
                 SystemEvents.PowerModeChanged -= OnPowerModeChanged;
                 timerAuto.Stop();
@@ -236,7 +305,7 @@ namespace Port2FA.Client
                 }
                 catch (Exception ex)
                 {
-                    SetStatusLine("Fehler: " + ex.Message, StatusKind.Bad);
+                    SetStatusLine(I18n.T("Error: ", "Fehler: ") + ex.Message, StatusKind.Bad);
                 }
             });
         }
@@ -245,6 +314,7 @@ namespace Port2FA.Client
         {
             try
             {
+                ApplyLanguage();
                 string problem = "";
                 ClientConfig cfg;
                 try
@@ -254,7 +324,7 @@ namespace Port2FA.Client
                 catch (Exception ex)
                 {
                     cfg = new ClientConfig();
-                    problem = "Die Konfiguration konnte nicht gelesen werden: " + ex.Message;
+                    problem = I18n.T("The configuration could not be read: ", "Die Konfiguration konnte nicht gelesen werden: ") + ex.Message;
                 }
                 ApplyConfigToControls(cfg);
                 if (cfg.Settings.StartWithWindows && !StartupRegistry.IsCurrent())
@@ -281,7 +351,7 @@ namespace Port2FA.Client
             }
             catch (Exception ex)
             {
-                SetStatusLine("Startfehler: " + ex.Message, StatusKind.Bad);
+                SetStatusLine(I18n.T("Startup error: ", "Startfehler: ") + ex.Message, StatusKind.Bad);
             }
         }
 
@@ -328,7 +398,7 @@ namespace Port2FA.Client
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Die Einstellungen konnten nicht gespeichert werden: " + ex.Message, AppTitle,
+                MessageBox.Show(this, I18n.T("Settings could not be saved: ", "Die Einstellungen konnten nicht gespeichert werden: ") + ex.Message, AppTitle,
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             ApplyTimer();
@@ -349,7 +419,7 @@ namespace Port2FA.Client
                 _loading = true;
                 chkStart.Checked = !want;
                 _loading = false;
-                MessageBox.Show(this, "Der Autostart konnte nicht geändert werden: " + ex.Message, AppTitle,
+                MessageBox.Show(this, I18n.T("Autostart could not be changed: ", "Der Autostart konnte nicht geändert werden: ") + ex.Message, AppTitle,
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -377,7 +447,7 @@ namespace Port2FA.Client
             }
             catch (Exception ex)
             {
-                SetStatusLine("Konfiguration nicht lesbar: " + ex.Message, StatusKind.Bad);
+                SetStatusLine(I18n.T("Configuration unreadable: ", "Konfiguration nicht lesbar: ") + ex.Message, StatusKind.Bad);
                 return;
             }
 
@@ -394,7 +464,7 @@ namespace Port2FA.Client
                     StatusKind kind = StatusKind.Neutral;
                     if (_busy.Contains(key))
                     {
-                        text = "Klopfe an …";
+                        text = I18n.T("Unlocking…", "Klopfe an …");
                     }
                     else if (_overlay.TryGetValue(key, out KnockReport rep))
                     {
@@ -406,11 +476,13 @@ namespace Port2FA.Client
                         if (StatusInfo.TryParseOutcome(e.LastOutcome, out KnockOutcome outcome))
                         {
                             kind = StatusInfo.KindOf(outcome);
-                            text = e.LastStatus.Length > 0 ? e.LastStatus : StatusInfo.PlainText(outcome, "", "");
+                            text = outcome != KnockOutcome.Error
+                                ? StatusInfo.PlainText(outcome, "", "")
+                                : (e.LastStatus.Length > 0 ? e.LastStatus : StatusInfo.PlainText(outcome, "", ""));
                         }
                         else
                         {
-                            text = e.LastStatus.Length > 0 ? e.LastStatus : "Noch nicht freigeschaltet";
+                            text = I18n.T("Not yet unlocked", "Noch nicht freigeschaltet");
                         }
                     }
                     if (kind == StatusKind.Good) good++;
@@ -453,7 +525,7 @@ namespace Port2FA.Client
                     {
                         ic = _iconGreen;
                     }
-                    tip = "Port2FA – " + good.ToString() + " von " + total.ToString() + " freigeschaltet";
+                    tip = string.Format(I18n.T("Port2FA – {0} of {1} unlocked", "Port2FA – {0} von {1} freigeschaltet"), good, total);
                 }
                 if (ic != null && !ReferenceEquals(trayIcon.Icon, ic)) trayIcon.Icon = ic;
                 if (tip.Length > 63) tip = tip.Substring(0, 63);
@@ -471,6 +543,7 @@ namespace Port2FA.Client
 
         private void SetStatusLine(string text, StatusKind kind)
         {
+            _hasStatusMessage = true;
             lblStatus.Text = text;
             lblStatus.ForeColor = StatusInfo.ColorOf(kind);
         }
@@ -494,12 +567,15 @@ namespace Port2FA.Client
             List<string> keys = SelectedKeys();
             if (keys.Count == 0)
             {
-                MessageBox.Show(this, "Bitte zuerst einen Zugang in der Liste auswählen.", AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, I18n.T("Please select an access entry in the list first.", "Bitte zuerst einen Zugang in der Liste auswählen."), AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            string q = (keys.Count == 1 ? "Diesen Zugang" : keys.Count.ToString() + " Zugänge") +
-                " entfernen?\r\n\r\n" +
-                "Das gespeicherte Geheimnis wird gelöscht. Auf dem Server bleibt der Zugang bestehen; ohne Geheimnis kann dieses Gerät aber nicht mehr freischalten.";
+            string q = (keys.Count == 1
+                ? I18n.T("Remove this access entry?", "Diesen Zugang entfernen?")
+                : string.Format(I18n.T("Remove {0} access entries?", "{0} Zugänge entfernen?"), keys.Count)) +
+                "\r\n\r\n" +
+                I18n.T("The stored secret will be deleted. The access entry remains on the server, but without the secret this device can no longer unlock it.",
+                       "Das gespeicherte Geheimnis wird gelöscht. Auf dem Server bleibt der Zugang bestehen; ohne Geheimnis kann dieses Gerät aber nicht mehr freischalten.");
             if (MessageBox.Show(this, q, AppTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             try
             {
@@ -507,7 +583,7 @@ namespace Port2FA.Client
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Entfernen fehlgeschlagen: " + ex.Message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, I18n.T("Removal failed: ", "Entfernen fehlgeschlagen: ") + ex.Message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             foreach (string k in keys)
             {
@@ -588,15 +664,17 @@ namespace Port2FA.Client
             {
                 if (ImportHelper.Exists(req))
                 {
-                    string q = "Der Zugang \"" + req.Name + "\" (" + req.Host + ":" + req.Port.ToString() + ", Nr. " + req.LeaseId.ToString() +
-                        ") ist schon vorhanden.\r\nSoll das gespeicherte Geheimnis ersetzt werden?";
+                    string q = string.Format(
+                        I18n.T("The access entry \"{0}\" ({1}:{2}, ID {3}) already exists.\r\nDo you want to replace the stored secret?",
+                               "Der Zugang \"{0}\" ({1}:{2}, Nr. {3}) ist schon vorhanden.\r\nSoll das gespeicherte Geheimnis ersetzt werden?"),
+                        req.Name, req.Host, req.Port, req.LeaseId);
                     if (MessageBox.Show(this, q, AppTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 }
                 ImportHelper.Apply(req);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Der Import ist fehlgeschlagen: " + ex.Message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, I18n.T("Import failed: ", "Der Import ist fehlgeschlagen: ") + ex.Message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             finally
@@ -605,7 +683,7 @@ namespace Port2FA.Client
             }
             _overlay.Remove(key);
             RefreshList();
-            SetStatusLine("Zugang importiert.", StatusKind.Good);
+            SetStatusLine(I18n.T("Access entry imported.", "Zugang importiert."), StatusKind.Good);
             StartKnock(new List<string> { key }, false);
         }
 
@@ -675,23 +753,26 @@ namespace Port2FA.Client
             catch (Exception ex)
             {
                 Interlocked.Exchange(ref _running, 0);
-                SetStatusLine("Konfiguration nicht lesbar: " + ex.Message, StatusKind.Bad);
+                _lastRunTime = DateTime.MinValue;
+                SetStatusLine(I18n.T("Configuration unreadable: ", "Konfiguration nicht lesbar: ") + ex.Message, StatusKind.Bad);
                 return;
             }
             if (entries.Count == 0)
             {
                 Interlocked.Exchange(ref _running, 0);
-                if (keys == null) SetStatusLine("Keine Zugänge eingerichtet – zuerst 'Importieren…' wählen.", StatusKind.Neutral);
+                _lastRunTime = DateTime.MinValue;
+                if (keys == null) SetStatusLine(I18n.T("No access entries configured – choose 'Import…' first.", "Keine Zugänge eingerichtet – zuerst 'Importieren…' wählen."), StatusKind.Neutral);
                 return;
             }
 
             _runHadFailure = false;
+            _lastRunTime = DateTime.MinValue;
             _busy.Clear();
             foreach (AccessEntry e in entries)
             {
                 _busy.Add(e.Key());
             }
-            SetStatusLine("Klopfe an …", StatusKind.Neutral);
+            SetStatusLine(I18n.T("Unlocking…", "Klopfe an …"), StatusKind.Neutral);
             RefreshList();
 
             Task.Run(() =>
@@ -727,20 +808,21 @@ namespace Port2FA.Client
         {
             try
             {
-                string name = rep.Name.Length > 0 ? rep.Name : "Zugang";
+                string name = rep.Name.Length > 0 ? rep.Name : I18n.T("Access", "Zugang");
                 if (!string.IsNullOrEmpty(rep.SaveError))
                 {
-                    trayIcon.ShowBalloonTip(8000, AppTitle, name + ": Neues Geheimnis konnte NICHT gespeichert werden!", ToolTipIcon.Error);
+                    trayIcon.ShowBalloonTip(8000, AppTitle, name + I18n.T(": New secret could NOT be saved!", ": Neues Geheimnis konnte NICHT gespeichert werden!"), ToolTipIcon.Error);
                     if (!_alertOpen)
                     {
                         _alertOpen = true;
                         try
                         {
-                            MessageBox.Show(this, "Für den Zugang \"" + name + "\" wurde ein neues Geheimnis empfangen, es konnte aber NICHT gespeichert werden:\r\n\r\n" +
-                                            rep.SaveError + "\r\n\r\n" +
-                                            "Der Server liefert es beim nächsten Klopfen erneut. Bitte Speicherplatz und Zugriffsrechte für " +
-                                            ClientStore.FilePath + " prüfen.",
-                                            AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            MessageBox.Show(this,
+                                string.Format(
+                                    I18n.T("A new secret was received for \"{0}\", but it could NOT be saved:\r\n\r\n{1}\r\n\r\nThe server will send it again on the next unlock attempt. Please check disk space and permissions for {2}.",
+                                           "Für den Zugang \"{0}\" wurde ein neues Geheimnis empfangen, es konnte aber NICHT gespeichert werden:\r\n\r\n{1}\r\n\r\nDer Server liefert es beim nächsten Klopfen erneut. Bitte Speicherplatz und Zugriffsrechte für {2} prüfen."),
+                                    name, rep.SaveError, ClientStore.FilePath),
+                                AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                         finally
                         {
@@ -750,7 +832,7 @@ namespace Port2FA.Client
                 }
                 else if (rep.NewIp)
                 {
-                    trayIcon.ShowBalloonTip(5000, AppTitle, name + ": freigeschaltet (neue IP).", ToolTipIcon.Info);
+                    trayIcon.ShowBalloonTip(5000, AppTitle, name + I18n.T(": unlocked (new IP).", ": freigeschaltet (neue IP)."), ToolTipIcon.Info);
                 }
                 else if (!rep.IsSuccess)
                 {
@@ -774,8 +856,13 @@ namespace Port2FA.Client
             bool failed = _runHadFailure;
             Interlocked.Exchange(ref _running, 0);
             RefreshList();
-            SetStatusLine("Letzter Lauf: " + DateTime.Now.ToString("T") + " – " + _okCount.ToString() + " von " + _totalCount.ToString() + " freigeschaltet.",
-                          _okCount == _totalCount && !failed ? StatusKind.Good : StatusKind.Warn);
+            _lastRunTime = DateTime.Now;
+            _lastRunFailed = failed;
+            SetStatusLine(
+                string.Format(
+                    I18n.T("Last run: {0} – {1} of {2} unlocked.", "Letzter Lauf: {0} – {1} von {2} freigeschaltet."),
+                    _lastRunTime.ToString("T"), _okCount, _totalCount),
+                _okCount == _totalCount && !failed ? StatusKind.Good : StatusKind.Warn);
 
             if (_rerun)
             {

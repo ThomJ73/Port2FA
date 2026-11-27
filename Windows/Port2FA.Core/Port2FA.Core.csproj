@@ -45,6 +45,8 @@
     <Compile Include="ConfigStore.cs" />
     <Compile Include="Firewall.cs" />
     <Compile Include="GateRules.cs" />
+    <Compile Include="I18n.cs" />
+    <Compile Include="I18nTranslations.cs" />
     <Compile Include="KnockClient.cs" />
     <Compile Include="KnockProcessor.cs" />
     <Compile Include="LeaseAdmin.cs" />

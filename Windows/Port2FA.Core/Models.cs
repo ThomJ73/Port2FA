@@ -31,7 +31,7 @@ namespace Port2FA.Core
         public static Port2FASettings CreateDefault()
         {
             var s = new Port2FASettings();
-            s.Gates.Add(new Gate { Name = "RDP", Ports = "3389", Protocol = "TCP", AlwaysAllow = "LocalSubnet" });
+            s.Gates.Add(new Gate { Name = "ControlledPorts", Ports = "3389", Protocol = "TCP", AlwaysAllow = "LocalSubnet" });
             return s;
         }
 
@@ -50,6 +50,8 @@ namespace Port2FA.Core
             {
                 if (g.Name == null || !NameRx.IsMatch(g.Name))
                     return "Ungültiger Gate-Name '" + g.Name + "' (erlaubt: A-Z a-z 0-9 _ -, max. 32).";
+                if (string.Equals(g.Name, "Service", StringComparison.OrdinalIgnoreCase))
+                    return "Der Gate-Name 'Service' ist reserviert.";
                 if (!seen.Add(g.Name)) return "Gate-Name doppelt: " + g.Name;
                 if (!PortSpec.IsValid(g.Ports)) return "Ungültige Ports im Gate '" + g.Name + "': " + g.Ports;
                 if (g.Protocol != "TCP" && g.Protocol != "UDP") return "Protokoll im Gate '" + g.Name + "' muss TCP oder UDP sein.";

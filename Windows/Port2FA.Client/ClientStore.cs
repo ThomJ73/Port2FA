@@ -122,7 +122,7 @@ namespace Port2FA.Client
                 using (var fs = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
                     var cfg = Serializer().Deserialize(fs) as ClientConfig;
-                    if (cfg == null) throw new InvalidDataException("Leere Konfiguration.");
+                    if (cfg == null) throw new InvalidDataException(I18n.T("Empty configuration.", "Leere Konfiguration."));
                     Normalize(cfg);
                     return cfg;
                 }
@@ -141,11 +141,13 @@ namespace Port2FA.Client
                 try
                 {
                     File.Copy(FilePath, backup, true);
-                    problem = "Die Konfigurationsdatei war unlesbar und wurde gesichert als: " + backup;
+                    problem = I18n.T("The configuration file was unreadable and was backed up to: ",
+                                     "Die Konfigurationsdatei war unlesbar und wurde gesichert als: ") + backup;
                 }
                 catch
                 {
-                    problem = "Die Konfigurationsdatei war unlesbar und konnte nicht gesichert werden.";
+                    problem = I18n.T("The configuration file was unreadable and could not be backed up.",
+                                     "Die Konfigurationsdatei war unlesbar und konnte nicht gesichert werden.");
                 }
                 return new ClientConfig();
             }
@@ -245,7 +247,8 @@ namespace Port2FA.Client
                 if (!_held)
                 {
                     _mutex.Dispose();
-                    throw new IOException("Zugriff auf die Konfiguration ist durch einen anderen Prozess blockiert.");
+                    throw new IOException(I18n.T("Access to the configuration is blocked by another process.",
+                                                 "Zugriff auf die Konfiguration ist durch einen anderen Prozess blockiert."));
                 }
             }
 

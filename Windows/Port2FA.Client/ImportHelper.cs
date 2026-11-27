@@ -54,17 +54,17 @@ namespace Port2FA.Client
             err = "";
             if (string.IsNullOrWhiteSpace(text))
             {
-                err = "Bitte einen Zugangs-Link (p2fa2://...) einfügen.";
+                err = I18n.T("Please paste an access link (p2fa2://...).", "Bitte einen Zugangs-Link (p2fa2://...) einfügen.");
                 return false;
             }
             if (text.Length > 2000)
             {
-                err = "Der Link ist zu lang.";
+                err = I18n.T("The link is too long.", "Der Link ist zu lang.");
                 return false;
             }
             if (!ProvisioningUri.TryParse(text, out string host, out int port, out uint id, out string name, out byte[] secret))
             {
-                err = "Das ist kein gültiger Port2FA-Link.";
+                err = I18n.T("This is not a valid Port2FA link.", "Das ist kein gültiger Port2FA-Link.");
                 return false;
             }
             req = new ImportRequest
@@ -88,12 +88,12 @@ namespace Port2FA.Client
                 var fi = new FileInfo(path);
                 if (!fi.Exists)
                 {
-                    err = "Datei nicht gefunden: " + path;
+                    err = I18n.T("File not found: ", "Datei nicht gefunden: ") + path;
                     return false;
                 }
                 if (fi.Length > 16384)
                 {
-                    err = "Die Datei ist zu groß für eine Zugangsdatei.";
+                    err = I18n.T("The file is too large for an access file.", "Die Datei ist zu groß für eine Zugangsdatei.");
                     return false;
                 }
                 using (var sr = new StreamReader(path, Encoding.UTF8, true))
@@ -103,14 +103,14 @@ namespace Port2FA.Client
                 }
                 if (line.Length == 0)
                 {
-                    err = "Die Datei ist leer.";
+                    err = I18n.T("The file is empty.", "Die Datei ist leer.");
                     return false;
                 }
                 return true;
             }
             catch (Exception ex)
             {
-                err = "Datei konnte nicht gelesen werden: " + ex.Message;
+                err = I18n.T("File could not be read: ", "Datei konnte nicht gelesen werden: ") + ex.Message;
                 return false;
             }
         }
@@ -170,7 +170,7 @@ namespace Port2FA.Client
                 target.Port = req.Port;
                 target.LeaseId = req.LeaseId;
                 target.SecretProtected = prot;
-                target.LastStatus = "Importiert – noch nicht freigeschaltet";
+                target.LastStatus = I18n.T("Imported – not yet unlocked", "Importiert – noch nicht freigeschaltet");
                 target.LastOutcome = "";
                 target.LastKnockUtc = DateTime.MinValue;
             });

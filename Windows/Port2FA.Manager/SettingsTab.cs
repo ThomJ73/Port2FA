@@ -10,7 +10,12 @@ namespace Port2FA.Manager
     /// <summary>Tab "Gates &amp; Server": Dienstport, öffentlicher Servername und Gate-Liste.</summary>
     public partial class SettingsTab : UserControl
     {
+        private enum StatusKind { None, Loaded, Saved, LoadError }
+
         private ConfigStore _store;
+        private StatusKind _statusKind = StatusKind.None;
+        private DateTime _savedTime;
+        private string _statusError;
 
         public SettingsTab()
         {
@@ -27,11 +32,49 @@ namespace Port2FA.Manager
             _store = store;
         }
 
+        public void ApplyLanguage()
+        {
+            lblPort.Text = I18n.T("Service Port (UDP):", "Dienstport (UDP):");
+            lblHost.Text = I18n.T("Public Server Name / IP (PublicHost):", "Öffentlicher Servername / IP (PublicHost):");
+            btnAdd.Text = I18n.T("Add Gate", "Gate hinzufügen");
+            btnRemove.Text = I18n.T("Remove Gate", "Gate entfernen");
+            btnSave.Text = I18n.T("Save", "Speichern");
+            btnDiscard.Text = I18n.T("Discard / Reload", "Verwerfen / Neu laden");
+            colName.HeaderText = "Name";
+            colPorts.HeaderText = I18n.T("Ports (e.g. 80,443,8000-8100)", "Ports (z. B. 80,443,8000-8100)");
+            colProtocol.HeaderText = I18n.T("Protocol", "Protokoll");
+            colAlwaysAllow.HeaderText = I18n.T("Always Allow (e.g. LocalSubnet; empty = leases only)", "Immer erlaubt (z. B. LocalSubnet; leer = nur Freischaltungen)");
+            lblHelp.Text = I18n.T(
+                "A gate is a named port group (e.g. RDP = 3389, Web = 443). Each gate gets its own firewall rule; its ports stay closed until an access with its IP is unlocked. Ports e.g. \"80,443,8000-8100\". For both TCP and UDP, create two gates. \"Always Allow\" specifies addresses permitted without unlocking (e.g. LocalSubnet); empty = nobody except active leases. B2B web protection: create a gate with port 443 and an access for each partner. Note: Service port and server name are embedded in provisioning links; after changing them, existing clients must be re-provisioned.",
+                "Ein Gate ist eine benannte Port-Gruppe (z. B. RDP = 3389, Web = 443). Jedes Gate bekommt eine eigene Firewall-Regel; seine Ports bleiben geschlossen, bis ein Zugang mit seiner IP freigeschaltet ist. Ports z. B. \"80,443,8000-8100\". Für TCP und UDP bitte zwei Gates anlegen. \"Immer erlaubt\" nennt Adressen, die ohne Freischaltung durchkommen (z. B. LocalSubnet); leer = niemand außer Freischaltungen. B2B-Web-Absicherung: ein Gate mit Port 443 anlegen und für jeden Partner einen Zugang erstellen. Hinweis: Dienstport und Servername stehen in den Bereitstellungs-Links; nach einer Änderung müssen bestehende Clients neu bereitgestellt werden.");
+            RefreshStatusText();
+        }
+
+        private void RefreshStatusText()
+        {
+            switch (_statusKind)
+            {
+                case StatusKind.Loaded:
+                    SetStatus(I18n.T("Settings loaded.", "Einstellungen geladen."), false);
+                    break;
+                case StatusKind.Saved:
+                    string ts = _savedTime.ToString("HH:mm:ss");
+                    SetStatus(I18n.T(
+                        "Saved at " + ts + ". The service applies changes automatically (~2 s).",
+                        "Gespeichert um " + ts + ". Der Dienst übernimmt die Änderungen automatisch (ca. 2 s)."), false);
+                    break;
+                case StatusKind.LoadError:
+                    SetStatus(I18n.T("Could not read settings: ", "Einstellungen konnten nicht gelesen werden: ") + _statusError, true);
+                    break;
+            }
+        }
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             if (DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
             UiHelpers.EnableDoubleBuffering(dgvGates);
+            ApplyLanguage();
         }
 
         // ---------- Ereignisse ----------
@@ -79,12 +122,16 @@ namespace Port2FA.Manager
             try
             {
                 ShowSettings(_store.LoadSettings());
-                SetStatus("Einstellungen geladen.", false);
+                _statusKind = StatusKind.Loaded;
+                _statusError = null;
+                RefreshStatusText();
             }
             catch (Exception ex)
             {
-                SetStatus("Einstellungen konnten nicht gelesen werden: " + ex.Message, true);
-                UiHelpers.ShowError(this, "Die Einstellungen konnten nicht gelesen werden:", ex);
+                _statusKind = StatusKind.LoadError;
+                _statusError = ex.Message;
+                RefreshStatusText();
+                UiHelpers.ShowError(this, I18n.T("The settings could not be read:", "Die Einstellungen konnten nicht gelesen werden:"), ex);
             }
         }
 
@@ -121,7 +168,9 @@ namespace Port2FA.Manager
             dgvGates.EndEdit();
             DataGridViewRow row = dgvGates.SelectedRows[0];
             string name = Convert.ToString(row.Cells[0].Value);
-            if (!UiHelpers.Confirm(this, "Gate '" + name + "' aus der Liste entfernen?" + Environment.NewLine + Environment.NewLine + "Die Änderung gilt erst nach 'Speichern'.")) return;
+            if (!UiHelpers.Confirm(this, I18n.T(
+                "Remove gate '" + name + "' from the list?" + Environment.NewLine + Environment.NewLine + "The change takes effect only after clicking 'Save'.",
+                "Gate '" + name + "' aus der Liste entfernen?" + Environment.NewLine + Environment.NewLine + "Die Änderung gilt erst nach 'Speichern'."))) return;
             dgvGates.Rows.Remove(row);
         }
 
@@ -167,7 +216,9 @@ namespace Port2FA.Manager
                     }
                     catch (FormatException)
                     {
-                        UiHelpers.ShowWarning(this, "Ungültige Ports im Gate '" + g.Name + "': " + g.Ports + Environment.NewLine + Environment.NewLine + "Erlaubt sind z. B. 3389 oder 80,443,8000-8100.");
+                        UiHelpers.ShowWarning(this, I18n.T(
+                            "Invalid ports in gate '" + g.Name + "': " + g.Ports + Environment.NewLine + Environment.NewLine + "Allowed formats are e.g. 3389 or 80,443,8000-8100.",
+                            "Ungültige Ports im Gate '" + g.Name + "': " + g.Ports + Environment.NewLine + Environment.NewLine + "Erlaubt sind z. B. 3389 oder 80,443,8000-8100."));
                         return;
                     }
                     candidate.Gates.Add(g);
@@ -176,7 +227,9 @@ namespace Port2FA.Manager
                 string err = candidate.Validate();
                 if (err != "")
                 {
-                    UiHelpers.ShowWarning(this, "Die Einstellungen sind ungültig und wurden nicht gespeichert:" + Environment.NewLine + Environment.NewLine + err);
+                    UiHelpers.ShowWarning(this, I18n.T(
+                        "The settings are invalid and were not saved:",
+                        "Die Einstellungen sind ungültig und wurden nicht gespeichert:") + Environment.NewLine + Environment.NewLine + err);
                     return;
                 }
 
@@ -188,15 +241,20 @@ namespace Port2FA.Manager
                     return true;
                 });
                 ShowSettings(saved);
-                SetStatus("Gespeichert um " + DateTime.Now.ToString("HH:mm:ss") + ". Der Dienst übernimmt die Änderungen automatisch (ca. 2 s).", false);
+                _statusKind = StatusKind.Saved;
+                _savedTime = DateTime.Now;
+                _statusError = null;
+                RefreshStatusText();
             }
             catch (InvalidOperationException ex)
             {
-                UiHelpers.ShowWarning(this, "Die Einstellungen sind ungültig und wurden nicht gespeichert:" + Environment.NewLine + Environment.NewLine + ex.Message);
+                UiHelpers.ShowWarning(this, I18n.T(
+                    "The settings are invalid and were not saved:",
+                    "Die Einstellungen sind ungültig und wurden nicht gespeichert:") + Environment.NewLine + Environment.NewLine + ex.Message);
             }
             catch (Exception ex)
             {
-                UiHelpers.ShowError(this, "Die Einstellungen konnten nicht gespeichert werden:", ex);
+                UiHelpers.ShowError(this, I18n.T("The settings could not be saved:", "Die Einstellungen konnten nicht gespeichert werden:"), ex);
             }
         }
     }

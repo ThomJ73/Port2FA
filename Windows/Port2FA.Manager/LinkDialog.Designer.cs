@@ -59,7 +59,7 @@ namespace Port2FA.Manager
             this.lblWarning.Name = "lblWarning";
             this.lblWarning.Size = new System.Drawing.Size(605, 45);
             this.lblWarning.TabIndex = 0;
-            this.lblWarning.Text = "ACHTUNG: Dieser Link enthält das Geheimnis des Zugangs im Klartext. Er wird nur EINMAL angezeigt und nirgends gespeichert. Geben Sie ihn ausschließlich über einen sicheren Kanal weiter (persönlich oder verschlüsselt).";
+            this.lblWarning.Text = "ATTENTION: This link contains the access secret in plain text. It is shown ONLY ONCE and not stored anywhere. Share it exclusively via a secure channel (in person or encrypted).";
             // 
             // lblHostWarning
             // 
@@ -71,7 +71,7 @@ namespace Port2FA.Manager
             this.lblHostWarning.Name = "lblHostWarning";
             this.lblHostWarning.Size = new System.Drawing.Size(605, 45);
             this.lblHostWarning.TabIndex = 1;
-            this.lblHostWarning.Text = "WARNUNG: \"PublicHost\" ist leer. Der Link enthält den Platzhalter \"SERVER\" statt eines Servernamens. Tragen Sie den Servernamen im Tab \"Gates & Server\" ein und stellen Sie den Zugang neu bereit (oder ersetzen Sie SERVER im Link von Hand).";
+            this.lblHostWarning.Text = "WARNING: \"PublicHost\" is empty. The link contains the placeholder \"SERVER\" instead of a server name. Enter the server name in the \"Gates & Server\" tab and re-provision the access (or replace SERVER in the link manually).";
             this.lblHostWarning.UseMnemonic = false;
             // 
             // txtLink
@@ -107,7 +107,7 @@ namespace Port2FA.Manager
             this.btnCopy.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnCopy.Size = new System.Drawing.Size(80, 27);
             this.btnCopy.TabIndex = 0;
-            this.btnCopy.Text = "Kopieren";
+            this.btnCopy.Text = "Copy";
             this.btnCopy.UseVisualStyleBackColor = true;
             this.btnCopy.Click += new System.EventHandler(this.btnCopy_Click);
             // 
@@ -120,7 +120,7 @@ namespace Port2FA.Manager
             this.btnSave.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnSave.Size = new System.Drawing.Size(190, 27);
             this.btnSave.TabIndex = 1;
-            this.btnSave.Text = "Als Datei speichern (.p2fa)…";
+            this.btnSave.Text = "Save as File (.p2fa)…";
             this.btnSave.UseVisualStyleBackColor = true;
             this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
             // 
@@ -133,7 +133,7 @@ namespace Port2FA.Manager
             this.btnClose.Padding = new System.Windows.Forms.Padding(8, 2, 8, 2);
             this.btnClose.Size = new System.Drawing.Size(85, 27);
             this.btnClose.TabIndex = 2;
-            this.btnClose.Text = "Schließen";
+            this.btnClose.Text = "Close";
             this.btnClose.UseVisualStyleBackColor = true;
             this.btnClose.Click += new System.EventHandler(this.btnClose_Click);
             // 
@@ -151,7 +151,7 @@ namespace Port2FA.Manager
             this.Name = "LinkDialog";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Bereitstellungs-Link";
+            this.Text = "Provisioning Link";
             this.tlpLayout.ResumeLayout(false);
             this.tlpLayout.PerformLayout();
             this.flpButtons.ResumeLayout(false);

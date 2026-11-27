@@ -26,7 +26,7 @@ namespace Port2FA.Core
     {
         public static KnockResult Knock(string host, int port, uint leaseId, byte[] secret, int timeoutMs = 3000, int attempts = 3)
         {
-            var res = new KnockResult { Outcome = KnockOutcome.NoReply, Message = "Keine Antwort vom Server." };
+            var res = new KnockResult { Outcome = KnockOutcome.NoReply, Message = I18n.T("No reply from server.", "Keine Antwort vom Server.") };
             IPAddress addr = null;
             try
             {
@@ -40,13 +40,13 @@ namespace Port2FA.Core
             catch (Exception ex)
             {
                 res.Outcome = KnockOutcome.Error;
-                res.Message = "Servername nicht auflösbar: " + ex.Message;
+                res.Message = I18n.T("Cannot resolve host: ", "Servername nicht auflösbar: ") + ex.Message;
                 return res;
             }
             if (addr == null)
             {
                 res.Outcome = KnockOutcome.Error;
-                res.Message = "Servername nicht auflösbar.";
+                res.Message = I18n.T("Cannot resolve host.", "Servername nicht auflösbar.");
                 return res;
             }
 
@@ -75,20 +75,20 @@ namespace Port2FA.Core
                                 {
                                     case ResponseStatus.Ok:
                                         res.Outcome = KnockOutcome.Ok;
-                                        res.Message = "Freigeschaltet (unverändert).";
+                                        res.Message = I18n.T("Unlocked (unchanged).", "Freigeschaltet (unverändert).");
                                         break;
                                     case ResponseStatus.NewSecret:
                                         res.Outcome = KnockOutcome.NewSecret;
                                         res.NewSecret = resp.NewSecret;
-                                        res.Message = "Freigeschaltet, neuer Schlüssel erhalten.";
+                                        res.Message = I18n.T("Unlocked, received new key.", "Freigeschaltet, neuer Schlüssel erhalten.");
                                         break;
                                     case ResponseStatus.ClockSkew:
                                         res.Outcome = KnockOutcome.ClockSkew;
-                                        res.Message = "Die Uhrzeit dieses Geräts weicht zu stark vom Server ab.";
+                                        res.Message = I18n.T("This device's clock differs too much from the server.", "Die Uhrzeit dieses Geräts weicht zu stark vom Server ab.");
                                         break;
                                     case ResponseStatus.Disabled:
                                         res.Outcome = KnockOutcome.Disabled;
-                                        res.Message = "Dieser Zugang ist deaktiviert.";
+                                        res.Message = I18n.T("This access is disabled.", "Dieser Zugang ist deaktiviert.");
                                         break;
                                 }
                                 return res;

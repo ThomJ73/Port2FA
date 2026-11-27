@@ -47,7 +47,9 @@ namespace Port2FA.Client
             this.numInterval = new System.Windows.Forms.NumericUpDown();
             this.lblMinutes = new System.Windows.Forms.Label();
             this.chkStart = new System.Windows.Forms.CheckBox();
+            this.tlpFooter = new System.Windows.Forms.TableLayoutPanel();
             this.lblStatus = new System.Windows.Forms.Label();
+            this.btnLanguage = new System.Windows.Forms.Button();
             this.trayIcon = new System.Windows.Forms.NotifyIcon(this.components);
             this.trayMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.miTrayOpen = new System.Windows.Forms.ToolStripMenuItem();
@@ -62,6 +64,7 @@ namespace Port2FA.Client
             this.flpButtons.SuspendLayout();
             this.flpSettings.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numInterval)).BeginInit();
+            this.tlpFooter.SuspendLayout();
             this.trayMenu.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -72,7 +75,7 @@ namespace Port2FA.Client
             this.tlMain.Controls.Add(this.lstAccess, 0, 0);
             this.tlMain.Controls.Add(this.flpButtons, 0, 1);
             this.tlMain.Controls.Add(this.flpSettings, 0, 2);
-            this.tlMain.Controls.Add(this.lblStatus, 0, 3);
+            this.tlMain.Controls.Add(this.tlpFooter, 0, 3);
             this.tlMain.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlMain.Location = new System.Drawing.Point(0, 0);
             this.tlMain.Name = "tlMain";
@@ -121,7 +124,7 @@ namespace Port2FA.Client
             // 
             // colLast
             // 
-            this.colLast.Text = "Zuletzt";
+            this.colLast.Text = "Last";
             this.colLast.Width = 130;
             // 
             // listMenu
@@ -136,13 +139,13 @@ namespace Port2FA.Client
             // 
             this.miListKnock.Name = "miListKnock";
             this.miListKnock.Size = new System.Drawing.Size(165, 22);
-            this.miListKnock.Text = "Jetzt freischalten";
+            this.miListKnock.Text = "Unlock now";
             // 
             // miListRemove
             // 
             this.miListRemove.Name = "miListRemove";
             this.miListRemove.Size = new System.Drawing.Size(165, 22);
-            this.miListRemove.Text = "Entfernen";
+            this.miListRemove.Text = "Remove";
             // 
             // flpButtons
             // 
@@ -164,7 +167,7 @@ namespace Port2FA.Client
             this.btnKnock.Name = "btnKnock";
             this.btnKnock.Size = new System.Drawing.Size(110, 25);
             this.btnKnock.TabIndex = 0;
-            this.btnKnock.Text = "Jetzt freischalten";
+            this.btnKnock.Text = "Unlock now";
             this.btnKnock.UseVisualStyleBackColor = true;
             // 
             // btnImport
@@ -174,7 +177,7 @@ namespace Port2FA.Client
             this.btnImport.Name = "btnImport";
             this.btnImport.Size = new System.Drawing.Size(92, 25);
             this.btnImport.TabIndex = 1;
-            this.btnImport.Text = "Importieren…";
+            this.btnImport.Text = "Import…";
             this.btnImport.UseVisualStyleBackColor = true;
             // 
             // btnRemove
@@ -184,7 +187,7 @@ namespace Port2FA.Client
             this.btnRemove.Name = "btnRemove";
             this.btnRemove.Size = new System.Drawing.Size(75, 25);
             this.btnRemove.TabIndex = 2;
-            this.btnRemove.Text = "Entfernen";
+            this.btnRemove.Text = "Remove";
             this.btnRemove.UseVisualStyleBackColor = true;
             // 
             // flpSettings
@@ -209,7 +212,7 @@ namespace Port2FA.Client
             this.chkAuto.Name = "chkAuto";
             this.chkAuto.Size = new System.Drawing.Size(179, 19);
             this.chkAuto.TabIndex = 0;
-            this.chkAuto.Text = "Automatisch freischalten, alle";
+            this.chkAuto.Text = "Auto unlock, every";
             this.chkAuto.UseVisualStyleBackColor = true;
             // 
             // numInterval
@@ -242,7 +245,7 @@ namespace Port2FA.Client
             this.lblMinutes.Name = "lblMinutes";
             this.lblMinutes.Size = new System.Drawing.Size(201, 15);
             this.lblMinutes.TabIndex = 2;
-            this.lblMinutes.Text = "Minuten (und bei Netzwerkänderung)";
+            this.lblMinutes.Text = "min (and on network change)";
             // 
             // chkStart
             // 
@@ -252,20 +255,50 @@ namespace Port2FA.Client
             this.chkStart.Name = "chkStart";
             this.chkStart.Size = new System.Drawing.Size(134, 19);
             this.chkStart.TabIndex = 3;
-            this.chkStart.Text = "Mit Windows starten";
+            this.chkStart.Text = "Start with Windows";
             this.chkStart.UseVisualStyleBackColor = true;
+            // 
+            // tlpFooter
+            // 
+            this.tlpFooter.AutoSize = true;
+            this.tlpFooter.ColumnCount = 2;
+            this.tlpFooter.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpFooter.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
+            this.tlpFooter.Controls.Add(this.lblStatus, 0, 0);
+            this.tlpFooter.Controls.Add(this.btnLanguage, 1, 0);
+            this.tlpFooter.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpFooter.Location = new System.Drawing.Point(10, 405);
+            this.tlpFooter.Margin = new System.Windows.Forms.Padding(0, 6, 0, 0);
+            this.tlpFooter.Name = "tlpFooter";
+            this.tlpFooter.RowCount = 1;
+            this.tlpFooter.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+            this.tlpFooter.Size = new System.Drawing.Size(760, 25);
+            this.tlpFooter.TabIndex = 3;
             // 
             // lblStatus
             // 
             this.lblStatus.AutoSize = true;
             this.lblStatus.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblStatus.ForeColor = System.Drawing.Color.DimGray;
-            this.lblStatus.Location = new System.Drawing.Point(10, 409);
-            this.lblStatus.Margin = new System.Windows.Forms.Padding(0, 6, 0, 0);
+            this.lblStatus.Location = new System.Drawing.Point(0, 0);
+            this.lblStatus.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
             this.lblStatus.Name = "lblStatus";
-            this.lblStatus.Size = new System.Drawing.Size(760, 21);
-            this.lblStatus.TabIndex = 3;
-            this.lblStatus.Text = "Bereit.";
+            this.lblStatus.Size = new System.Drawing.Size(656, 25);
+            this.lblStatus.TabIndex = 0;
+            this.lblStatus.Text = "Ready.";
+            this.lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // btnLanguage
+            // 
+            this.btnLanguage.Anchor = System.Windows.Forms.AnchorStyles.Right;
+            this.btnLanguage.AutoSize = true;
+            this.btnLanguage.Location = new System.Drawing.Point(664, 0);
+            this.btnLanguage.Margin = new System.Windows.Forms.Padding(0);
+            this.btnLanguage.Name = "btnLanguage";
+            this.btnLanguage.Size = new System.Drawing.Size(96, 25);
+            this.btnLanguage.TabIndex = 1;
+            this.btnLanguage.Text = "Language: EN";
+            this.btnLanguage.UseVisualStyleBackColor = true;
             // 
             // trayIcon
             // 
@@ -286,13 +319,13 @@ namespace Port2FA.Client
             // 
             this.miTrayOpen.Name = "miTrayOpen";
             this.miTrayOpen.Size = new System.Drawing.Size(165, 22);
-            this.miTrayOpen.Text = "Öffnen";
+            this.miTrayOpen.Text = "Open";
             // 
             // miTrayKnock
             // 
             this.miTrayKnock.Name = "miTrayKnock";
             this.miTrayKnock.Size = new System.Drawing.Size(165, 22);
-            this.miTrayKnock.Text = "Jetzt freischalten";
+            this.miTrayKnock.Text = "Unlock now";
             // 
             // miTraySep
             // 
@@ -303,7 +336,7 @@ namespace Port2FA.Client
             // 
             this.miTrayExit.Name = "miTrayExit";
             this.miTrayExit.Size = new System.Drawing.Size(165, 22);
-            this.miTrayExit.Text = "Beenden";
+            this.miTrayExit.Text = "Exit";
             // 
             // timerAuto
             // 
@@ -337,6 +370,8 @@ namespace Port2FA.Client
             this.flpSettings.ResumeLayout(false);
             this.flpSettings.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numInterval)).EndInit();
+            this.tlpFooter.ResumeLayout(false);
+            this.tlpFooter.PerformLayout();
             this.trayMenu.ResumeLayout(false);
             this.ResumeLayout(false);
         }
@@ -361,7 +396,9 @@ namespace Port2FA.Client
         private System.Windows.Forms.NumericUpDown numInterval;
         private System.Windows.Forms.Label lblMinutes;
         private System.Windows.Forms.CheckBox chkStart;
+        private System.Windows.Forms.TableLayoutPanel tlpFooter;
         private System.Windows.Forms.Label lblStatus;
+        private System.Windows.Forms.Button btnLanguage;
         private System.Windows.Forms.NotifyIcon trayIcon;
         private System.Windows.Forms.ContextMenuStrip trayMenu;
         private System.Windows.Forms.ToolStripMenuItem miTrayOpen;
