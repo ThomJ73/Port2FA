@@ -1,5 +1,7 @@
 # Build-Ausgaben
 bin/
+!linux/bin/
+!linux/bin/*
 obj/
 dist/
 .vs/

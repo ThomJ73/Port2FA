@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Entrypoint for the Port2FA v2 Linux Server Management CLI."""
+import os
+import sys
+
+_BASE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+if _BASE not in sys.path:
+    sys.path.insert(0, _BASE)
+
+from port2fa_server.cli import main
+
+if __name__ == "__main__":
+    sys.exit(main())
