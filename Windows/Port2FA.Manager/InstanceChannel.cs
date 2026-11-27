@@ -1,0 +1,101 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Pipes;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Threading;
+
+namespace Port2FA.Manager
+{
+    /// <summary>
+    /// Einzelinstanz-Kanal für den Manager: eine zweite Instanz schickt "SHOW",
+    /// damit das bereits geöffnete Manager-Fenster nach vorn geholt wird.
+    /// </summary>
+    internal sealed class InstanceChannel
+    {
+        private readonly Action<string> _onMessage;
+        private volatile bool _stop;
+
+        public InstanceChannel(Action<string> onMessage)
+        {
+            _onMessage = onMessage;
+        }
+
+        private static string PipeName()
+        {
+            int sid = 0;
+            try
+            {
+                sid = Process.GetCurrentProcess().SessionId;
+            }
+            catch
+            {
+            }
+            return "Port2FA.Manager." + sid.ToString() + "." + Environment.UserName;
+        }
+
+        public void StartListening()
+        {
+            var t = new Thread(ListenLoop)
+            {
+                IsBackground = true,
+                Name = "Port2FA.Manager.InstanceChannel"
+            };
+            t.Start();
+        }
+
+        public void StopListening()
+        {
+            _stop = true;
+        }
+
+        private void ListenLoop()
+        {
+            while (!_stop)
+            {
+                try
+                {
+                    var ps = new PipeSecurity();
+                    ps.AddAccessRule(new PipeAccessRule(WindowsIdentity.GetCurrent().User, PipeAccessRights.FullControl, AccessControlType.Allow));
+                    using (var server = new NamedPipeServerStream(PipeName(), PipeDirection.In, 1, PipeTransmissionMode.Byte,
+                                                                  PipeOptions.None, 4096, 4096, ps))
+                    {
+                        server.WaitForConnection();
+                        using (var r = new StreamReader(server, Encoding.UTF8))
+                        {
+                            string line = r.ReadLine();
+                            if (line != null && line.Length < 1024 && !_stop) _onMessage(line);
+                        }
+                    }
+                }
+                catch
+                {
+                    if (!_stop) Thread.Sleep(1000);
+                }
+            }
+        }
+
+        public static bool Send(string line)
+        {
+            try
+            {
+                using (var c = new NamedPipeClientStream(".", PipeName(), PipeDirection.Out))
+                {
+                    c.Connect(3000);
+                    using (var w = new StreamWriter(c, new UTF8Encoding(false)))
+                    {
+                        w.WriteLine(line);
+                        w.Flush();
+                    }
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
+}

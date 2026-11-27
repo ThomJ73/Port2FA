@@ -26,6 +26,8 @@ namespace Port2FA.Manager
         private bool _loaded;
         private ServiceState _lastServiceState;
         private int _lastRulesCount = -1;
+        private FirewallRuleDetails _lastRuleDetails;
+        private int _ruleDetailsSeq;
 
         public StatusTab()
         {
@@ -65,6 +67,11 @@ namespace Port2FA.Manager
             if (_lastRulesCount >= 0)
             {
                 lblRulesInfo.Text = FormatRulesInfo(_lastRulesCount);
+            }
+
+            if (_lastRuleDetails != null)
+            {
+                txtResult.Text = FormatRuleDetails(_lastRuleDetails);
             }
         }
 
@@ -123,6 +130,20 @@ namespace Port2FA.Manager
         private void btnCheck_Click(object sender, EventArgs e)
         {
             CheckFirewall();
+        }
+
+        private void lstRules_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ShowSelectedRuleDetails();
+        }
+
+        private void lstRules_MouseClick(object sender, MouseEventArgs e)
+        {
+            int idx = lstRules.IndexFromPoint(e.Location);
+            if (idx >= 0 && idx == lstRules.SelectedIndex && _lastRuleDetails == null)
+            {
+                ShowSelectedRuleDetails();
+            }
         }
 
         private void tmrService_Tick(object sender, EventArgs e)
@@ -254,6 +275,7 @@ namespace Port2FA.Manager
 
         private void RefreshRules()
         {
+            string prevSelected = lstRules.SelectedItem as string;
             btnRules.Enabled = false;
             lblRulesInfo.Text = I18n.T("reading …", "wird gelesen …");
             UiHelpers.RunAsync<List<string>>(this,
@@ -280,12 +302,141 @@ namespace Port2FA.Manager
                     }
                     _lastRulesCount = names.Count;
                     lblRulesInfo.Text = FormatRulesInfo(names.Count);
+                    if (!string.IsNullOrEmpty(prevSelected))
+                    {
+                        int idx = lstRules.Items.IndexOf(prevSelected);
+                        if (idx >= 0) lstRules.SelectedIndex = idx;
+                    }
                 });
+        }
+
+        private void ShowSelectedRuleDetails()
+        {
+            string ruleName = lstRules.SelectedItem as string;
+            if (string.IsNullOrWhiteSpace(ruleName)) return;
+
+            int seq = ++_ruleDetailsSeq;
+            _lastRuleDetails = null;
+            txtResult.Text = I18n.T("reading …", "wird gelesen …");
+
+            UiHelpers.RunAsync<FirewallRuleDetails>(this,
+                () => new WindowsFirewall().GetRuleDetails(ruleName),
+                (details, ex) =>
+                {
+                    if (seq != _ruleDetailsSeq) return;
+                    if (ex != null)
+                    {
+                        txtResult.Text = I18n.T("Error reading rule details: ", "Fehler beim Lesen der Regeldetails: ") + ex.Message;
+                        return;
+                    }
+                    if (details == null)
+                    {
+                        txtResult.Text = string.Format(
+                            I18n.T("Firewall rule \"{0}\" was not found.", "Firewall-Regel \"{0}\" wurde nicht gefunden."),
+                            ruleName);
+                        return;
+                    }
+                    _lastRuleDetails = details;
+                    txtResult.Text = FormatRuleDetails(details);
+                });
+        }
+
+        private static string FormatRuleDetails(FirewallRuleDetails d)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine(I18n.T("Firewall Rule: ", "Firewall-Regel: ") + d.Name);
+            sb.AppendLine(new string('-', 48));
+            sb.AppendLine(I18n.T("Status: ", "Status: ") + (d.Enabled ? I18n.T("Enabled", "Aktiviert") : I18n.T("Disabled", "Deaktiviert")));
+            sb.AppendLine(I18n.T("Direction: ", "Richtung: ") + (d.Direction == 1 ? I18n.T("Inbound", "Eingehend") : I18n.T("Outbound", "Ausgehend")));
+            sb.AppendLine(I18n.T("Action: ", "Aktion: ") + (d.Action == 1 ? I18n.T("Allow", "Zulassen") : I18n.T("Block", "Blockieren")));
+            sb.AppendLine(I18n.T("Protocol: ", "Protokoll: ") + FormatProtocol(d.Protocol));
+            sb.AppendLine(I18n.T("Local Ports: ", "Lokale Ports: ") + FormatValueOrAny(d.LocalPorts));
+            if (!string.IsNullOrWhiteSpace(d.RemotePorts) && d.RemotePorts.Trim() != "*")
+            {
+                sb.AppendLine(I18n.T("Remote Ports: ", "Remote-Ports: ") + d.RemotePorts.Trim());
+            }
+            if (!string.IsNullOrWhiteSpace(d.LocalAddresses) && d.LocalAddresses.Trim() != "*")
+            {
+                sb.AppendLine(I18n.T("Local Addresses: ", "Lokale Adressen: ") + CleanAddressList(d.LocalAddresses));
+            }
+            sb.AppendLine(I18n.T("Profiles: ", "Profile: ") + FormatProfiles(d.Profiles));
+            if (!string.IsNullOrWhiteSpace(d.Description))
+            {
+                sb.AppendLine(I18n.T("Description: ", "Beschreibung: ") + d.Description);
+            }
+
+            sb.AppendLine();
+            sb.AppendLine(I18n.T("Allowed Remote IPs / Addresses:", "Erlaubte Remote-IPs / Adressen:"));
+            string rawRemote = (d.RemoteAddresses ?? "").Trim();
+            if (rawRemote.Length == 0 || rawRemote == "*")
+            {
+                sb.AppendLine("  - " + I18n.T("* (all addresses)", "* (alle Adressen)"));
+            }
+            else
+            {
+                foreach (string part in rawRemote.Split(','))
+                {
+                    string item = CleanAddress(part);
+                    if (item.Length > 0) sb.AppendLine("  - " + item);
+                }
+            }
+            return sb.ToString();
+        }
+
+        private static string FormatProtocol(int proto)
+        {
+            switch (proto)
+            {
+                case 6: return "TCP";
+                case 17: return "UDP";
+                case 1: return "ICMPv4";
+                case 58: return "ICMPv6";
+                case 256: return I18n.T("Any", "Alle");
+                default: return proto.ToString();
+            }
+        }
+
+        private static string FormatValueOrAny(string value)
+        {
+            string s = (value ?? "").Trim();
+            return (s.Length == 0 || s == "*") ? I18n.T("Any (*)", "Alle (*)") : s;
+        }
+
+        private static string FormatProfiles(int profiles)
+        {
+            var list = new List<string>();
+            if ((profiles & 1) != 0) list.Add(I18n.T("Domain", "Domäne"));
+            if ((profiles & 2) != 0) list.Add(I18n.T("Private", "Privat"));
+            if ((profiles & 4) != 0) list.Add(I18n.T("Public", "Öffentlich"));
+            return list.Count > 0 ? string.Join(", ", list) : profiles.ToString();
+        }
+
+        private static string CleanAddress(string addr)
+        {
+            string s = (addr ?? "").Trim();
+            if (s.EndsWith("/255.255.255.255", StringComparison.Ordinal))
+            {
+                s = s.Substring(0, s.Length - "/255.255.255.255".Length);
+            }
+            return s;
+        }
+
+        private static string CleanAddressList(string raw)
+        {
+            var items = new List<string>();
+            foreach (string part in (raw ?? "").Split(','))
+            {
+                string item = CleanAddress(part);
+                if (item.Length > 0) items.Add(item);
+            }
+            return string.Join(", ", items);
         }
 
         private void CheckFirewall()
         {
             if (_store == null) return;
+            _ruleDetailsSeq++;
+            _lastRuleDetails = null;
             btnCheck.Enabled = false;
             txtResult.Text = I18n.T("Checking …", "Prüfung läuft …");
             UiHelpers.RunAsync<string>(this,

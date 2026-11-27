@@ -4,15 +4,16 @@
 
   <Package Name="Port2FA Server"
            Manufacturer="Port2FA (Pay-what-you-want)"
-           Version="2.0.0.0"
+           Version="2.1.0.0"
            UpgradeCode="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9001"
            Scope="perMachine"
            Language="1033">
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <ui:WixUI Id="WixUI_FeatureTree" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
     <WixVariable Id="WixUILicenseRtf" Value="..\License.rtf" />
     <Icon Id="ManagerIcon.ico" SourceFile="..\..\Port2FA.Manager\lock48.ico" />
     <Property Id="ARPPRODUCTICON" Value="ManagerIcon.ico" />
@@ -26,19 +27,12 @@
     </StandardDirectory>
 
     <Feature Id="MainFeature"
-             Title="Port2FA Server (Service &amp; Manager)"
-             Description="Installs the Port2FA Windows Service and Manager (default language: English)."
+             Title="Port2FA Server (Service, Manager &amp; Tray)"
+             Description="Installs the Port2FA Windows Service, Manager and System Tray."
              Level="1"
              AllowAbsent="no">
       <ComponentGroupRef Id="ServerComponents" />
       <ComponentRef Id="ManagerShortcutComponent" />
-
-      <Feature Id="GermanLanguageFeature"
-               Title="Default App Language: German (Deutsch)"
-               Description="Sets German (Deutsch) as the default UI language for Port2FA. Can also be switched anytime inside the app."
-               Level="1000">
-        <ComponentRef Id="GermanLanguageComponent" />
-      </Feature>
     </Feature>
 
     <ComponentGroup Id="ServerComponents" Directory="INSTALLFOLDER">
@@ -79,6 +73,19 @@
         <File Source="..\..\Port2FA.Manager\bin\Release\Port2FAManager.exe.config" KeyPath="yes" />
       </Component>
 
+      <Component Id="TrayExeComponent" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9018">
+        <File Id="Port2FATrayExe" Source="..\..\Port2FA.ServerTray\bin\Release\Port2FATray.exe" KeyPath="yes" />
+        <RegistryValue Root="HKLM"
+                       Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                       Name="Port2FATray"
+                       Type="string"
+                       Value="&quot;[INSTALLFOLDER]Port2FATray.exe&quot;" />
+      </Component>
+
+      <Component Id="TrayConfigComponent" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9019">
+        <File Source="..\..\Port2FA.ServerTray\bin\Release\Port2FATray.exe.config" KeyPath="yes" />
+      </Component>
+
       <Component Id="CoreDllComponent" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9014">
         <File Source="..\..\Port2FA.Manager\bin\Release\Port2FA.Core.dll" KeyPath="yes" />
       </Component>
@@ -88,10 +95,6 @@
       </Component>
     </ComponentGroup>
 
-    <Component Id="GermanLanguageComponent" Directory="INSTALLFOLDER" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9017">
-      <RegistryValue Root="HKLM" Key="Software\Port2FA" Name="Language" Type="string" Value="de" KeyPath="yes" />
-    </Component>
-
     <Component Id="ManagerShortcutComponent" Directory="AppMenuFolder" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9016">
       <Shortcut Id="ManagerStartMenuShortcut"
                 Name="Port2FA Manager"
@@ -99,8 +102,29 @@
                 Target="[INSTALLFOLDER]Port2FAManager.exe"
                 WorkingDirectory="INSTALLFOLDER"
                 Icon="ManagerIcon.ico" />
+      <Shortcut Id="TrayStartMenuShortcut"
+                Name="Port2FA Server Tray"
+                Description="System tray control for Port2FA Server"
+                Target="[INSTALLFOLDER]Port2FATray.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="ManagerIcon.ico" />
       <RemoveFolder Id="RemoveAppMenuFolder" On="uninstall" />
       <RegistryValue Root="HKCU" Key="Software\Port2FA\Server" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
     </Component>
+
+    <util:CloseApplication Id="ClosePort2FATray"
+                           Target="Port2FATray.exe"
+                           CloseMessage="yes"
+                           RebootPrompt="no" />
+
+    <CustomAction Id="LaunchServerTray"
+                  FileRef="Port2FATrayExe"
+                  ExeCommand=""
+                  Execute="immediate"
+                  Return="asyncNoWait" />
+
+    <InstallExecuteSequence>
+      <Custom Action="LaunchServerTray" After="InstallFinalize" Condition="NOT Installed AND UILevel &gt; 3" />
+    </InstallExecuteSequence>
   </Package>
 </Wix>

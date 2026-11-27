@@ -43,6 +43,18 @@ class ViewController: NSViewController {
             "Access disabled": "Accès désactivé",
             "Unknown server response": "Réponse inconnue du serveur",
             "Import Link…": "Importer le lien…",
+            "Import .p2fa…": "Importer .p2fa…",
+            "Knock Now": "Frapper maintenant",
+            "New Access": "Nouvel accès",
+            "Delete": "Supprimer",
+            "Save": "Enregistrer",
+            "Open Port2FA Client": "Ouvrir Port2FA Client",
+            "Quit": "Quitter",
+            "Key": "Clé",
+            "Status": "Statut",
+            "Active Leases – (Leases grant access to services provided by the server)": "Accès actifs – (Les baux autorisent l'accès aux services du serveur)",
+            "Could not read file": "Impossible de lire le fichier",
+            "The selected .p2fa file is empty or could not be read.": "Le fichier .p2fa sélectionné est vide ou illisible.",
             "Please wait": "Veuillez patienter",
             "A request to the servers is currently in progress. Please try again in a few seconds.": "Une requête vers les serveurs est actuellement en cours. Veuillez réessayer dans quelques secondes.",
             "Import Port2FA Link": "Importer un lien Port2FA",
@@ -69,6 +81,18 @@ class ViewController: NSViewController {
             "Access disabled": "Acceso desactivado",
             "Unknown server response": "Respuesta desconocida del servidor",
             "Import Link…": "Importar enlace…",
+            "Import .p2fa…": "Importar .p2fa…",
+            "Knock Now": "Llamar ahora",
+            "New Access": "Nuevo acceso",
+            "Delete": "Eliminar",
+            "Save": "Guardar",
+            "Open Port2FA Client": "Abrir Port2FA Client",
+            "Quit": "Salir",
+            "Key": "Clave",
+            "Status": "Estado",
+            "Active Leases – (Leases grant access to services provided by the server)": "Accesos activos – (Las concesiones permiten el acceso a los servicios del servidor)",
+            "Could not read file": "No se pudo leer el archivo",
+            "The selected .p2fa file is empty or could not be read.": "El archivo .p2fa seleccionado está vacío o no se pudo leer.",
             "Please wait": "Espere un momento",
             "A request to the servers is currently in progress. Please try again in a few seconds.": "Hay una solicitud en curso a los servidores. Inténtelo de nuevo en unos segundos.",
             "Import Port2FA Link": "Importar enlace Port2FA",
@@ -95,6 +119,18 @@ class ViewController: NSViewController {
             "Access disabled": "Accesso disattivato",
             "Unknown server response": "Risposta sconosciuta dal server",
             "Import Link…": "Importa link…",
+            "Import .p2fa…": "Importa .p2fa…",
+            "Knock Now": "Bussa ora",
+            "New Access": "Nuovo accesso",
+            "Delete": "Elimina",
+            "Save": "Salva",
+            "Open Port2FA Client": "Apri Port2FA Client",
+            "Quit": "Esci",
+            "Key": "Chiave",
+            "Status": "Stato",
+            "Active Leases – (Leases grant access to services provided by the server)": "Accessi attivi – (I lease consentono l'accesso ai servizi del server)",
+            "Could not read file": "Impossibile leggere il file",
+            "The selected .p2fa file is empty or could not be read.": "Il file .p2fa selezionato è vuoto o non può essere letto.",
             "Please wait": "Attendere prego",
             "A request to the servers is currently in progress. Please try again in a few seconds.": "È attualmente in corso una richiesta ai server. Riprova tra qualche secondo.",
             "Import Port2FA Link": "Importa link Port2FA",
@@ -142,13 +178,20 @@ class ViewController: NSViewController {
     private let knockClient = KnockClient()
     private var isKnocking = false          // nie zwei Laeufe parallel
     private var rerunRequested = false      // waehrend eines Laufs angefordert -> danach nochmal
+    private var runHadFailure = false       // fuer Status-Farbe im Menueleisten-Icon
     private var monitoringStarted = false
     private var pathMonitor: NWPathMonitor?
     private var ignoreFirstPathUpdate = true
     private var debounceItem: DispatchWorkItem?
     private var periodicTimer: Timer?
     private var btnImport: NSButton?
+    private var btnImportFile: NSButton?
     private var popLanguage: NSPopUpButton?
+    private var btnKnockNow: NSButton?
+    private var btnNewLease: NSButton?
+    private var btnDeleteLease: NSButton?
+    private var btnSave: NSButton?
+    private var lblHeader: NSTextField?
 
     private let statusDateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -168,9 +211,13 @@ class ViewController: NSViewController {
 
         // Beim Speichern geloeschter Leases auch den Schluesselbund-Eintrag loeschen
         NotificationCenter.default.addObserver(self, selector: #selector(contextWillSave(_:)), name: .NSManagedObjectContextWillSave, object: context)
+        // Externe Links (p2fa2://) und .p2fa-Dateien sowie Menueleisten-Befehle empfangen
+        NotificationCenter.default.addObserver(self, selector: #selector(onOpenURLNotification(_:)), name: .port2faOpenURL, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(onKnockNowNotification(_:)), name: .port2faKnockNow, object: nil)
         // Nach dem Aufwachen aus dem Ruhezustand neu klopfen (IP kann sich geaendert haben)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(systemDidWake(_:)), name: NSWorkspace.didWakeNotification, object: nil)
 
+        locateStoryboardControls()
         addImportButton()
 
         #if DEBUG
@@ -181,8 +228,12 @@ class ViewController: NSViewController {
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        view.window?.title = "Port2FA Client"
         startAutoKnock()
         knockAll()
+        if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
+            appDelegate.markMainViewReady()
+        }
     }
 
     deinit {
@@ -282,9 +333,11 @@ class ViewController: NSViewController {
             return
         }
         if leases.isEmpty {
+            postTrayStatus("idle")
             return
         }
         isKnocking = true
+        runHadFailure = false
         knockNext(leases, index: 0)
     }
 
@@ -301,10 +354,15 @@ class ViewController: NSViewController {
     private func finishRun() {
         isKnocking = false
         saveIfNeeded()
+        postTrayStatus(runHadFailure ? "error" : "ok")
         if rerunRequested {
             rerunRequested = false
             knockAll()
         }
+    }
+
+    private func postTrayStatus(_ state: String) {
+        NotificationCenter.default.post(name: .port2faStatusUpdated, object: nil, userInfo: ["state": state])
     }
 
     private func knockLease(_ lease: NSManagedObject, done: @escaping () -> Void) {
@@ -317,11 +375,13 @@ class ViewController: NSViewController {
         let portText = stringValue(lease, "lease_port")
 
         guard let leaseId = UInt32(idText) else {
+            runHadFailure = true
             setStatus(lease, t("Invalid lease ID", "Ungültige Lease-ID"))
             done()
             return
         }
         guard !host.isEmpty, let port = UInt16(portText), port > 0 else {
+            runHadFailure = true
             setStatus(lease, t("Invalid server or port", "Ungültiger Server oder Port"))
             done()
             return
@@ -329,6 +389,7 @@ class ViewController: NSViewController {
 
         let account = Keychain.account(host: host, port: port, leaseId: leaseId)
         guard let secret = Keychain.load(account: account), secret.count == Port2FA.secretLength else {
+            runHadFailure = true
             // Auch ein altes Klartext-Passwort aus Protokoll v1 aus der Datenbank entfernen
             if stringValue(lease, "lease_passwort") != noSecretText {
                 lease.setValue(noSecretText, forKey: "lease_passwort")
@@ -355,6 +416,7 @@ class ViewController: NSViewController {
             return
         }
         guard let r = response else {
+            runHadFailure = true
             setStatus(lease, t("No response (server unreachable or access invalid)", "Keine Antwort (Server nicht erreichbar oder Zugang ungültig)"))
             return
         }
@@ -366,13 +428,17 @@ class ViewController: NSViewController {
             if let newSecret = r.newSecret, newSecret.count == Port2FA.secretLength, Keychain.save(secret: newSecret, account: account) {
                 setStatus(lease, t("Authorized (new IP)", "Freigeschaltet (neue IP)"))
             } else {
+                runHadFailure = true
                 setStatus(lease, t("Could not save new secret in Keychain", "Neues Geheimnis konnte nicht im Schlüsselbund gespeichert werden"))
             }
         case Port2FA.statusClock:
+            runHadFailure = true
             setStatus(lease, t("Mac clock is out of sync", "Uhrzeit dieses Macs stimmt nicht"))
         case Port2FA.statusDisabled:
+            runHadFailure = true
             setStatus(lease, t("Access disabled", "Zugang deaktiviert"))
         default:
+            runHadFailure = true
             setStatus(lease, t("Unknown server response", "Unbekannte Antwort des Servers"))
         }
     }
@@ -432,18 +498,60 @@ class ViewController: NSViewController {
     }
 
 
-    // MARK: - Link importieren
+    // MARK: - Storyboard-Elemente finden & lokalisiert aktualisieren
+
+    private func locateStoryboardControls() {
+        for sub in view.subviews {
+            if let btn = sub as? NSButton {
+                let actionName = btn.action.map { NSStringFromSelector($0) } ?? ""
+                switch actionName {
+                case "cmdLeasesAktualisieren:":
+                    btnKnockNow = btn
+                case "add:":
+                    btnNewLease = btn
+                case "remove:":
+                    btnDeleteLease = btn
+                case "speichern:":
+                    btnSave = btn
+                default:
+                    break
+                }
+            } else if let tf = sub as? NSTextField, !tf.isEditable {
+                lblHeader = tf
+            }
+        }
+    }
+
+    @objc private func onKnockNowNotification(_ note: Notification) {
+        knockAll()
+    }
+
+    @objc private func onOpenURLNotification(_ note: Notification) {
+        guard let url = note.object as? URL else { return }
+        if url.scheme?.lowercased() == "p2fa2" {
+            importLink(url.absoluteString, clearPasteboardIfEqual: "")
+        } else if url.isFileURL {
+            importP2faFile(url)
+        }
+    }
+
+    // MARK: - Link & .p2fa-Datei importieren
 
     private func addImportButton() {
-        // Fensterinhalt 736 x 350 (Cocoa-Koordinaten, Ursprung unten links). Frei ist der Streifen
-        // oberhalb der Tabellen-Beschriftung rechts von "Leases aktualisieren" (x 20-150) und
-        // oberhalb der Buttons "Neuer Lease"/"Lease loeschen"/"Speichern" (y 263-286).
+        // Fensterinhalt 736 x 350 (Cocoa-Koordinaten, Ursprung unten links).
         let importBtn = NSButton(title: "", target: self, action: #selector(importLinkClicked(_:)))
         importBtn.bezelStyle = .rounded
-        importBtn.frame = NSRect(x: 280, y: 300, width: 200, height: 24)
+        importBtn.frame = NSRect(x: 280, y: 300, width: 138, height: 24)
         importBtn.autoresizingMask = [.maxXMargin, .minYMargin]
         view.addSubview(importBtn)
         btnImport = importBtn
+
+        let fileBtn = NSButton(title: "", target: self, action: #selector(importFileClicked(_:)))
+        fileBtn.bezelStyle = .rounded
+        fileBtn.frame = NSRect(x: 428, y: 300, width: 128, height: 24)
+        fileBtn.autoresizingMask = [.maxXMargin, .minYMargin]
+        view.addSubview(fileBtn)
+        btnImportFile = fileBtn
 
         let langPop = NSPopUpButton(frame: NSRect(x: 566, y: 300, width: 150, height: 24), pullsDown: false)
         langPop.autoresizingMask = [.maxXMargin, .minYMargin]
@@ -460,9 +568,86 @@ class ViewController: NSViewController {
 
     private func updateLanguageUI() {
         btnImport?.title = t("Import Link…", "Link importieren…")
+        btnImportFile?.title = t("Import .p2fa…", ".p2fa importieren…")
+        btnKnockNow?.title = t("Knock Now", "Jetzt anklopfen")
+        btnNewLease?.title = t("New Access", "Neuer Zugang")
+        btnDeleteLease?.title = t("Delete", "Löschen")
+        btnSave?.title = t("Save", "Speichern")
+        lblHeader?.stringValue = t(
+            "Active Leases – (Leases grant access to services provided by the server)",
+            "Aktive Zugänge – (Zugänge berechtigen zum Zugriff auf die vom Server bereitgestellten Dienste)"
+        )
+
+        if let table = findTableView(in: view) {
+            let cols = table.tableColumns
+            if cols.count >= 6 {
+                cols[0].headerCell.stringValue = "ID"
+                cols[1].headerCell.stringValue = "Name"
+                cols[2].headerCell.stringValue = t("Key", "Schlüssel")
+                cols[3].headerCell.stringValue = "Server"
+                cols[4].headerCell.stringValue = "Port"
+                cols[5].headerCell.stringValue = t("Status", "Status")
+                table.headerView?.needsDisplay = true
+            }
+        }
+
         if let index = ViewController.supportedLanguages.firstIndex(where: { $0.code == currentLanguage }) {
             popLanguage?.selectItem(at: index)
         }
+
+        NotificationCenter.default.post(
+            name: .port2faLanguageChanged,
+            object: nil,
+            userInfo: [
+                "open": t("Open Port2FA Client", "Port2FA Client öffnen"),
+                "knock": t("Knock Now", "Jetzt anklopfen"),
+                "quit": t("Quit", "Beenden")
+            ]
+        )
+    }
+
+    @objc private func importFileClicked(_ sender: Any?) {
+        if isKnocking {
+            showMessage(
+                title: t("Please wait", "Bitte kurz warten"),
+                text: t("A request to the servers is currently in progress. Please try again in a few seconds.", "Gerade läuft eine Anfrage an die Server. Bitte versuchen Sie es in einigen Sekunden erneut."),
+                style: .informational
+            )
+            return
+        }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedFileTypes = ["p2fa"]
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+        importP2faFile(url)
+    }
+
+    private func importP2faFile(_ url: URL) {
+        guard let content = try? String(contentsOf: url, encoding: .utf8) else {
+            showMessage(
+                title: t("Could not read file", "Datei nicht lesbar"),
+                text: t("The selected .p2fa file is empty or could not be read.", "Die gewählte .p2fa-Datei ist leer oder konnte nicht gelesen werden."),
+                style: .critical
+            )
+            return
+        }
+        let firstLine = content
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first(where: { !$0.isEmpty }) ?? ""
+        if firstLine.isEmpty {
+            showMessage(
+                title: t("Could not read file", "Datei nicht lesbar"),
+                text: t("The selected .p2fa file is empty or could not be read.", "Die gewählte .p2fa-Datei ist leer oder konnte nicht gelesen werden."),
+                style: .critical
+            )
+            return
+        }
+        importLink(firstLine, clearPasteboardIfEqual: "")
     }
 
     @objc private func languageChanged(_ sender: NSPopUpButton) {

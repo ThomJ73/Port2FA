@@ -86,6 +86,32 @@ namespace Port2FA.Manager
             ucSettingsTab.Reload();
         }
 
+        public void ShowMainWindow()
+        {
+            if (IsDisposed) return;
+            if (InvokeRequired)
+            {
+                try
+                {
+                    if (IsHandleCreated) BeginInvoke(new Action(ShowMainWindow));
+                }
+                catch (InvalidOperationException)
+                {
+                }
+                return;
+            }
+            try
+            {
+                if (!Visible) Show();
+                if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+                Activate();
+                BringToFront();
+            }
+            catch
+            {
+            }
+        }
+
         private void btnLanguage_Click(object sender, EventArgs e)
         {
             LanguageMenu.ShowPopup(btnLanguage);

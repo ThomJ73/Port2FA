@@ -1,4 +1,4 @@
-name: Build & Release (Windows C# + WiX MSI)
+name: Build & Release (Windows MSI + Linux .deb/tar.gz)
 
 on:
   push:
@@ -10,17 +10,17 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  build-windows:
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build C# Release, run 93 tests, build WiX MSIs
+      - name: Build C# Release, run tests, build WiX MSIs
         shell: pwsh
         run: .\tools\build.ps1
 
-      - name: Upload build artifacts
+      - name: Upload Windows MSI artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Port2FA-Windows-MSI
@@ -28,25 +28,66 @@ jobs:
             dist/Port2FAServer.msi
             dist/Port2FAClient.msi
 
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Python Linux Server tests
+        run: python3 linux/tests/test_linux_server.py
+
+      - name: Build Linux .deb and .tar.gz packages
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          if [[ "${GITHUB_REF}" != refs/tags/v* ]]; then
+            VER="2.1.0"
+          fi
+          chmod +x linux/packaging/build-deb.sh
+          ./linux/packaging/build-deb.sh "${VER}"
+
+      - name: Upload Linux package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Port2FA-Linux-Server
+          path: |
+            dist/port2fa-server_*_all.deb
+            dist/port2fa-linux-*.tar.gz
+
+  release:
+    needs: [ build-windows, build-linux ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
       - name: Create or update GitHub Release (on tag)
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "${{ github.ref_name }}"
-          $notes = @(
-            "Port2FA $tag (C# / .NET Framework 4.8)",
-            "",
-            "- **Port2FAServer.msi**: Windows-Dienst Port2FAService + Verwaltung Port2FAManager",
-            "- **Port2FAClient.msi**: Windows-Client Port2FAClient (inkl. .p2fa-Dateizuordnung)",
-            "",
-            "**Haftungsausschluss:** Nutzung auf eigene Verantwortung (siehe LICENSE.txt).",
-            "**Pay-what-you-want:** Bei Business-Einsatz bitten wir um eine Spende von 100 `$ pro gesichertem Server über PayPal (https://paypal.me/thomj73) oder GitHub Sponsors (https://github.com/sponsors/ThomJ73)."
-          ) -join "`n"
-          gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag dist/Port2FAServer.msi dist/Port2FAClient.msi --clobber
-          } else {
-            gh release create $tag dist/Port2FAServer.msi dist/Port2FAClient.msi --title "Port2FA $tag" --notes $notes
-          }
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          NOTES=$(cat <<EOF
+          Port2FA ${TAG}
+
+          ### Windows (C# / .NET Framework 4.8)
+          - **Port2FAServer.msi**: Windows-Dienst Port2FAService + Verwaltung Port2FAManager + Server-Systray Port2FATray
+          - **Port2FAClient.msi**: Windows-Client Port2FAClient (inkl. .p2fa-Dateizuordnung)
+
+          ### Linux (Python 3 + nftables + systemd)
+          - **port2fa-server_${VER}_all.deb**: Debian/Ubuntu-Paket (\`sudo apt install ./port2fa-server_${VER}_all.deb\`)
+          - **port2fa-linux-${VER}.tar.gz**: Universelles Archiv inkl. \`install.sh\`, \`port2fad\`, \`port2fa-ctl\` und \`port2fa_client.py\`
+
+          **Haftungsausschluss:** Nutzung auf eigene Verantwortung (siehe LICENSE.txt).
+          **Pay-what-you-want:** Bei Business-Einsatz bitten wir um eine Spende von 100 \$ pro gesichertem Server über PayPal (https://paypal.me/thomj73) oder GitHub Sponsors (https://github.com/sponsors/ThomJ73).
+          EOF
+          )
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-files/* --clobber
+          else
+            gh release create "${TAG}" release-files/* --title "Port2FA ${TAG}" --notes "${NOTES}"
+          fi

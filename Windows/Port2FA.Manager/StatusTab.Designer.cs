@@ -211,6 +211,8 @@ namespace Port2FA.Manager
             this.lstRules.Name = "lstRules";
             this.lstRules.Size = new System.Drawing.Size(932, 96);
             this.lstRules.TabIndex = 1;
+            this.lstRules.SelectedIndexChanged += new System.EventHandler(this.lstRules_SelectedIndexChanged);
+            this.lstRules.MouseClick += new System.Windows.Forms.MouseEventHandler(this.lstRules_MouseClick);
             // 
             // grpCheck
             // 

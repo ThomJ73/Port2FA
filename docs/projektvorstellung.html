@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port2FA v2 – Projektvorstellung</title>
+<style>
+  :root{
+    --navy:#070d24; --navy2:#0e1a45; --cyan:#38bdf8; --violet:#a78bfa;
+    --green:#34d399; --amber:#fbbf24; --text:#e8edff; --muted:#9fb0e0;
+    --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 85% -5%,rgba(56,189,248,.16),transparent 60%),
+      radial-gradient(800px 520px at -10% 105%,rgba(167,139,250,.18),transparent 60%),
+      linear-gradient(160deg,var(--navy),var(--navy2));
+    min-height:100vh;
+    line-height:1.55;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 28px 64px}
+
+  /* Hero */
+  .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;
+        padding-bottom:32px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+  h1{font-size:clamp(38px,5.5vw,58px);line-height:1.05;font-weight:800;margin-top:8px;letter-spacing:-.02em}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet));
+        -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{margin-top:14px;max-width:660px;font-size:18px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;
+        background:rgba(255,255,255,.08);border:1px solid var(--line)}
+  .chip.c{border-color:rgba(56,189,248,.55);color:#bae6fd}
+  .chip.v{border-color:rgba(167,139,250,.55);color:#ddd6fe}
+  .chip.g{border-color:rgba(52,211,153,.55);color:#a7f3d0}
+  .chip.a{border-color:rgba(251,191,36,.55);color:#fde68a}
+  .cta-top{display:flex;flex-direction:column;gap:10px;min-width:220px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+       padding:11px 18px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;
+       border:1px solid var(--line);color:#fff;background:rgba(255,255,255,.08);transition:.15s}
+  .btn.primary{background:linear-gradient(90deg,#0284c7,#7c3aed);border-color:transparent}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+
+  /* Sections */
+  section{margin-top:42px}
+  h2{font-size:24px;font-weight:800;margin-bottom:16px;letter-spacing:-.01em}
+  h2 span{color:var(--cyan)}
+
+  /* Diagram */
+  .diagram-card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+                padding:22px 20px 18px;margin-bottom:18px;overflow:hidden}
+  .diagram-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:12px}
+  .diagram-card svg,
+  .diagram-card img{display:block;width:100%;height:auto;border-radius:10px}
+  .diagram-caption{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+                   font-size:14px;color:var(--muted);line-height:1.55}
+  .diagram-caption p+p{margin-top:6px}
+  .diagram-caption strong{color:#fff}
+
+  /* Flow */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .step .nr{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;
+            border-radius:8px;font-weight:800;font-size:14px;margin-bottom:10px;
+            background:linear-gradient(135deg,var(--cyan),var(--violet));color:#070d24}
+  .step h3{font-size:16px;margin-bottom:6px}
+  .step p{font-size:14px;color:var(--muted)}
+
+  /* Screenshots */
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+  figure{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;
+         display:flex;flex-direction:column}
+  .shot-frame{border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.18);
+              box-shadow:0 16px 36px rgba(0,0,0,.45);background:#f3f4f6;
+              aspect-ratio:17 / 10;display:flex;align-items:center;justify-content:center}
+  .shot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+  figcaption{margin-top:12px;font-size:14px;color:var(--muted)}
+  figcaption b{color:#fff;display:block;font-size:16px;margin-bottom:3px}
+
+  /* Highlights Grid */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h3{font-size:16px;margin-bottom:6px;color:#fff}
+  .card p{font-size:14px;color:var(--muted)}
+  .platform-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px}
+  .p-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;
+          display:flex;flex-direction:column;gap:10px;min-height:190px}
+  .p-card.server{border-top:2px solid var(--cyan)}
+  .p-card.client{border-top:2px solid var(--green)}
+  .p-role{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--cyan)}
+  .p-card.client .p-role{color:var(--green)}
+  .p-card h3{font-size:15px;line-height:1.25;color:#fff;margin:0}
+  .sub-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  .sub-chip{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;
+            color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+  .sub-chip.a{border-color:rgba(251,191,36,.4);color:#fde68a}
+  .proto-bar{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+
+  /* Modalities */
+  .modalities{padding:20px 24px;border-radius:16px;
+              background:linear-gradient(90deg,rgba(16,185,129,.18),rgba(52,211,153,.09));
+              border:1px solid rgba(52,211,153,.4);font-size:15px;color:#d1fae5;line-height:1.6}
+  .modalities strong{color:#fff}
+
+  /* Footer / Support */
+  .support{margin-top:42px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;
+           padding:22px 26px;border-radius:16px;
+           background:linear-gradient(90deg,rgba(2,132,199,.25),rgba(124,58,237,.22));
+           border:1px solid var(--line)}
+  .support > div:first-child{flex:1 1 320px}
+  .support h3{font-size:19px;margin-bottom:4px}
+  .support p{font-size:14px;color:var(--muted);max-width:620px}
+  .support .links{display:flex;flex-direction:column;gap:10px;min-width:220px}
+  footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);
+         display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
+         font-size:13px;color:var(--muted)}
+  footer a{color:var(--cyan);text-decoration:none}
+
+  @media (max-width:860px){
+    .flow{grid-template-columns:1fr 1fr}
+    .shots{grid-template-columns:1fr}
+    .grid3{grid-template-columns:1fr}
+    .platform-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:540px){
+    .flow{grid-template-columns:1fr}
+    .platform-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="kicker">Windows Server Security &bull; Single-Packet Authorization</div>
+      <h1>Port2FA <em>v2</em></h1>
+      <p class="lead">
+        Ein <strong>Torwächter-Service</strong>, der den Zugang auf spezifische Ports nur für autorisierte IPs öffnet.
+        Mit verschlüsselter Anfrage im Key-Chain-Verfahren wird vordefinierten Clients der Zugriff gewährt.
+        Freeware-App für verschiedene Clients &ndash; eine <strong>starke Zusatzabsicherung für On-Premises-Systeme</strong>.
+      </p>
+    </div>
+    <div class="cta-top">
+      <a class="btn primary" href="https://github.com/ThomJ73/Port2FA" target="_blank" rel="noopener">GitHub Repository</a>
+      <a class="btn" href="https://github.com/ThomJ73/Port2FA/releases" target="_blank" rel="noopener">Downloads (Releases)</a>
+    </div>
+  </header>
+
+  <section>
+    <h2><span>01</span> Oberflächen (GUI)</h2>
+    <div class="shots">
+      <figure>
+        <div class="shot-frame">
+          <img src="images/manager-gui.png" alt="Port2FA Server Manager GUI">
+        </div>
+        <figcaption>
+          <b>Port2FA Server Manager (Windows)</b>
+          Auf dem Server können einzelne Geräte/Standorte für ausgewählte Ports erlaubt werden. Eingetragen wird die öffentliche IP (des Routers) im Internet &ndash; es wird also eine IP-Whitelist geführt.
+        </figcaption>
+      </figure>
+      <figure>
+        <div class="shot-frame">
+          <img src="images/client-gui.png" alt="Port2FA Windows Client GUI">
+        </div>
+        <figcaption>
+          <b>Port2FA Client (Windows &amp; macOS)</b>
+          Auf der Client-Seite können beliebige Server eingetragen werden, für die ein Zugriff benötigt wird. Mit einem einfachen Import der vom Manager generierten Schlüssel-Datei erhält man Zugriff.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>02</span> Architektur</h2>
+
+    <div class="diagram-card">
+      <div class="diagram-title">Beispiel für einen freigegebenen Terminalserver für einen Mitarbeiter im Homeoffice</div>
+      <img src="images/port2fa-architektur2.svg" alt="Architekturdiagramm: Windows-System mit Firewall und managed Port 3389, Firmennetz-Router mit Port-Weiterleitung (Port 60000 und Port 3389) und 62.10.17.62 / firma-x.ch, Internet, Client-Router mit 203.1.113.5, Client mit Server Liste (firma-x.ch:60000) und Bsp. RDP Desk">
+
+      <div class="diagram-caption">
+        <p><strong>So funktioniert es:</strong></p>
+        <p>Am Firmennetz-Router (<code>62.10.17.62 / firma-x.ch</code>) sind der <strong>2FA-Service-Port (60000)</strong> sowie der <strong>geschützte Ziel-Port (z.&nbsp;B. RDP 3389)</strong> an das Windows-System weitergeleitet.</p>
+        <p>Meldet sich der Port2FA-Client (Schlüssel für <code>firma-x.ch</code>) über Port&nbsp;60000 an, trägt der 2FA-Service die <strong>öffentliche IP des Client-Routers</strong> (<code>203.1.113.5</code>) automatisch in die Windows-Firewall für den <code>managed Port 3389</code> ein &ndash; erst dadurch kann sich <code>mstsc</code> über <strong>RDP</strong> verbinden. Alle anderen IPs bleiben ausgesperrt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>03</span> Funktionsprinzip</h2>
+    <div class="flow">
+      <div class="step">
+        <div class="nr">1</div>
+        <h3>Ports bleiben dicht</h3>
+        <p>Der Windows-Dienst hält geschützte Ports (z.&nbsp;B. RDP oder Port 443) über eigene Firewall-Regeln (<code>!Port2FA_*</code>) geschlossen.</p>
+      </div>
+      <div class="step">
+        <div class="nr">2</div>
+        <h3>Authentifiziertes Klopfen</h3>
+        <p>Der Client sendet ein einzelnes 62-Byte-UDP-Paket mit Lease-ID, Zeitstempel, Nonce und HMAC-SHA256. Ungültiges bleibt unbeantwortet.</p>
+      </div>
+      <div class="step">
+        <div class="nr">3</div>
+        <h3>IP-Freischaltung &amp; Key-Rotation</h3>
+        <p>Der Server schaltet die aktuelle Client-IP frei, sperrt sofort die alte IP und liefert ein neues 32-Byte-Geheimnis verschlüsselt zurück.</p>
+      </div>
+      <div class="step">
+        <div class="nr">4</div>
+        <h3>Gültig bis IP-Wechsel</h3>
+        <p>Kein künstlicher Ablauf: Die Freischaltung gilt, bis sich die IP ändert. Der Client klopft bei Netzwerkwechsel oder im Intervall automatisch nach.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>04</span> Sicherheits-Highlights</h2>
+    <div class="grid3">
+      <div class="card">
+        <h3>Unsichtbar &amp; Replay-sicher</h3>
+        <p>Stilles Verwerfen ungültiger Pakete (kein Port-Scan-Echo), Nonce-Speicher, Zeitfenster (&plusmn;120&nbsp;s) und Ratenbegrenzung pro Quell-IP.</p>
+      </div>
+      <div class="card">
+        <h3>Ausfallsichere Schlüsselrotation</h3>
+        <p>32-Byte-Geheimnisse aus <code>RandomNumberGenerator</code>, DPAPI-/Keychain-geschützt. Geht eine Antwort verloren, bleibt der alte Schlüssel bis zur Bestätigung gültig.</p>
+      </div>
+      <div class="card">
+        <h3>Firewall-Gegenprüfung</h3>
+        <p>Prüft aktive Windows-Firewall-Profile und warnt vor fremden Regeln, die geschützte Gate-Ports für alle Adressen offen halten.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>05</span> Technik-Highlights</h2>
+    <div class="grid3">
+      <div class="card">
+        <h3>Beliebige Ports &amp; B2B-Gates</h3>
+        <p>Mehrere benannte Gates (TCP/UDP, Einzelports oder Bereiche) mit eigener Firewall-Regel – z.&nbsp;B. getrennt für Admin-RDP und B2B-Partner auf Port 443.</p>
+      </div>
+      <div class="card">
+        <h3>Saubere MSI-Installation</h3>
+        <p>Fertige WiX-v5-Installer (<code>Port2FAServer.msi</code> &amp; <code>Port2FAClient.msi</code>) inkl. Windows-Dienst, Auto-Restart, <code>.p2fa</code>-Verknüpfung und Sprachwahl.</p>
+      </div>
+      <div class="card">
+        <h3>Vollständig getestet</h3>
+        <p>104 automatisierte Unit- &amp; Integrationstests (Krypto-Vektoren, Replay, Flut, Firewall-Ausfall, Parallelität), Ende-zu-Ende-Test und CI/CD über GitHub Actions.</p>
+      </div>
+    </div>
+    <div class="platform-grid">
+      <div class="p-card server">
+        <div class="p-role">Server</div>
+        <h3>Windows (Server &amp; PC)</h3>
+        <div class="sub-chips">
+          <span class="sub-chip">C# / .NET 4.8</span>
+          <span class="sub-chip">Windows-Firewall</span>
+          <span class="sub-chip">WiX v5 MSI</span>
+          <span class="sub-chip a">EN &bull; DE &bull; FR &bull; ES &bull; IT</span>
+        </div>
+      </div>
+
+      <div class="p-card server">
+        <div class="p-role">Server</div>
+        <h3>Linux Server (CLI)</h3>
+        <div class="sub-chips">
+          <span class="sub-chip">Python 3</span>
+          <span class="sub-chip">nftables</span>
+          <span class="sub-chip">systemd</span>
+          <span class="sub-chip">.deb &amp; tar.gz</span>
+        </div>
+      </div>
+
+      <div class="p-card client">
+        <div class="p-role">Client</div>
+        <h3>Windows Client</h3>
+        <div class="sub-chips">
+          <span class="sub-chip">GUI &amp; CLI</span>
+          <span class="sub-chip">C# / .NET 4.8</span>
+          <span class="sub-chip">WiX v5 MSI</span>
+          <span class="sub-chip a">EN &bull; DE &bull; FR &bull; ES &bull; IT</span>
+        </div>
+      </div>
+
+      <div class="p-card client">
+        <div class="p-role">Client</div>
+        <h3>macOS Client</h3>
+        <div class="sub-chips">
+          <span class="sub-chip">Xcode / Swift</span>
+          <span class="sub-chip">AppKit GUI</span>
+          <span class="sub-chip">Keychain</span>
+          <span class="sub-chip">Menu-Bar Tray</span>
+          <span class="sub-chip a">EN &bull; DE &bull; FR &bull; ES &bull; IT</span>
+        </div>
+      </div>
+
+      <div class="p-card client">
+        <div class="p-role">Client</div>
+        <h3>Linux / B2B Client</h3>
+        <div class="sub-chips">
+          <span class="sub-chip">Python 3 CLI</span>
+          <span class="sub-chip">Cron / systemd</span>
+        </div>
+      </div>
+    </div>
+    <div class="proto-bar">
+      <span class="chip v">Gemeinsames Protokoll: UDP + HMAC-SHA256</span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>06</span> Modalitäten</h2>
+    <div class="modalities">
+      Dieses Projekt wird als <strong>Open Source</strong> bereitgestellt &ndash; Sie können es frei nutzen, anpassen und erweitern.
+      Über eine Quellenangabe, eine Verlinkung oder eine freiwillige Honorierung meiner Idee nach eigenem Ermessen freue ich mich sehr.
+      <strong>Viel Spass mit der Software!</strong>
+    </div>
+  </section>
+
+  <div class="support">
+    <div>
+      <h3>Pay-what-you-want &amp; Open Source</h3>
+      <p>If this app helps make your server more secure and you value that, feel free to support my work (for example, around $100 per secured server) &mdash; appreciate it!</p>
+    </div>
+    <div class="links">
+      <a class="btn primary" href="https://paypal.me/thomj73" target="_blank" rel="noopener">PayPal (paypal.me/thomj73)</a>
+      <a class="btn" href="https://github.com/sponsors/ThomJ73" target="_blank" rel="noopener">GitHub Sponsors</a>
+    </div>
+  </div>
+
+  <footer>
+    <span>Port2FA v2 &bull; Nutzung auf eigene Verantwortung (siehe LICENSE.txt)</span>
+    <span><a href="https://github.com/ThomJ73/Port2FA" target="_blank" rel="noopener">github.com/ThomJ73/Port2FA</a></span>
+  </footer>
+
+</div>
+</body>
+</html>

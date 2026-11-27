@@ -3,15 +3,16 @@
 
   <Package Name="Port2FA Client"
            Manufacturer="Port2FA (Pay-what-you-want)"
-           Version="2.0.0.0"
+           Version="2.1.0.0"
            UpgradeCode="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9002"
            Scope="perMachine"
            Language="1033">
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <ui:WixUI Id="WixUI_FeatureTree" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
     <WixVariable Id="WixUILicenseRtf" Value="..\License.rtf" />
     <Icon Id="ClientIcon.ico" SourceFile="..\..\Port2FA.Client\keyring.ico" />
     <Property Id="ARPPRODUCTICON" Value="ClientIcon.ico" />
@@ -26,18 +27,11 @@
 
     <Feature Id="MainFeature"
              Title="Port2FA Client"
-             Description="Installs the Port2FA Client application (default language: English)."
+             Description="Installs the Port2FA Client application."
              Level="1"
              AllowAbsent="no">
       <ComponentGroupRef Id="ClientComponents" />
       <ComponentRef Id="ClientShortcutComponent" />
-
-      <Feature Id="GermanLanguageFeature"
-               Title="Default App Language: German (Deutsch)"
-               Description="Sets German (Deutsch) as the default UI language for Port2FA. Can also be switched anytime inside the app."
-               Level="1000">
-        <ComponentRef Id="GermanLanguageComponent" />
-      </Feature>
     </Feature>
 
     <ComponentGroup Id="ClientComponents" Directory="INSTALLFOLDER">
@@ -62,10 +56,6 @@
         <File Source="..\..\..\LICENSE.txt" KeyPath="yes" />
       </Component>
     </ComponentGroup>
-
-    <Component Id="GermanLanguageComponent" Directory="INSTALLFOLDER" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9025">
-      <RegistryValue Root="HKLM" Key="Software\Port2FA" Name="Language" Type="string" Value="de" KeyPath="yes" />
-    </Component>
 
     <Component Id="ClientShortcutComponent" Directory="AppMenuFolder" Guid="E4B1A920-6B7A-4F8B-9B72-7C2F4C1A9024">
       <Shortcut Id="ClientStartMenuShortcut"

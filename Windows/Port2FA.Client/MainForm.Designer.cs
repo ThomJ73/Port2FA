@@ -53,8 +53,6 @@ namespace Port2FA.Client
             this.trayIcon = new System.Windows.Forms.NotifyIcon(this.components);
             this.trayMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.miTrayOpen = new System.Windows.Forms.ToolStripMenuItem();
-            this.miTrayKnock = new System.Windows.Forms.ToolStripMenuItem();
-            this.miTraySep = new System.Windows.Forms.ToolStripSeparator();
             this.miTrayExit = new System.Windows.Forms.ToolStripMenuItem();
             this.timerAuto = new System.Windows.Forms.Timer(this.components);
             this.timerDebounce = new System.Windows.Forms.Timer(this.components);
@@ -309,28 +307,15 @@ namespace Port2FA.Client
             // 
             this.trayMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.miTrayOpen,
-            this.miTrayKnock,
-            this.miTraySep,
             this.miTrayExit});
             this.trayMenu.Name = "trayMenu";
-            this.trayMenu.Size = new System.Drawing.Size(166, 76);
+            this.trayMenu.Size = new System.Drawing.Size(166, 48);
             // 
             // miTrayOpen
             // 
             this.miTrayOpen.Name = "miTrayOpen";
             this.miTrayOpen.Size = new System.Drawing.Size(165, 22);
             this.miTrayOpen.Text = "Open";
-            // 
-            // miTrayKnock
-            // 
-            this.miTrayKnock.Name = "miTrayKnock";
-            this.miTrayKnock.Size = new System.Drawing.Size(165, 22);
-            this.miTrayKnock.Text = "Unlock now";
-            // 
-            // miTraySep
-            // 
-            this.miTraySep.Name = "miTraySep";
-            this.miTraySep.Size = new System.Drawing.Size(162, 6);
             // 
             // miTrayExit
             // 
@@ -402,8 +387,6 @@ namespace Port2FA.Client
         private System.Windows.Forms.NotifyIcon trayIcon;
         private System.Windows.Forms.ContextMenuStrip trayMenu;
         private System.Windows.Forms.ToolStripMenuItem miTrayOpen;
-        private System.Windows.Forms.ToolStripMenuItem miTrayKnock;
-        private System.Windows.Forms.ToolStripSeparator miTraySep;
         private System.Windows.Forms.ToolStripMenuItem miTrayExit;
         private System.Windows.Forms.Timer timerAuto;
         private System.Windows.Forms.Timer timerDebounce;

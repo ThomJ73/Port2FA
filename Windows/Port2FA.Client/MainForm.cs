@@ -81,8 +81,8 @@ namespace Port2FA.Client
             chkStart.CheckedChanged += OnStartWithWindowsChanged;
 
             miTrayOpen.Click += (s, e) => ShowMainWindow();
-            miTrayKnock.Click += (s, e) => StartKnock(null, false);
             miTrayExit.Click += (s, e) => ExitApplication();
+            trayIcon.MouseClick += OnTrayMouseClick;
             trayIcon.DoubleClick += (s, e) => ShowMainWindow();
             trayIcon.BalloonTipClicked += (s, e) => ShowMainWindow();
 
@@ -159,7 +159,6 @@ namespace Port2FA.Client
             miListKnock.Text = I18n.T("Unlock now", "Jetzt freischalten");
             miListRemove.Text = I18n.T("Remove", "Entfernen");
             miTrayOpen.Text = I18n.T("Open", "Öffnen");
-            miTrayKnock.Text = I18n.T("Unlock now", "Jetzt freischalten");
             miTrayExit.Text = I18n.T("Exit", "Beenden");
 
             LanguageMenu.ApplyButton(btnLanguage);
@@ -189,6 +188,14 @@ namespace Port2FA.Client
             base.OnShown(e);
         }
 
+        private void OnTrayMouseClick(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                ShowMainWindow();
+            }
+        }
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (IsDesignTime)
@@ -196,7 +203,8 @@ namespace Port2FA.Client
                 base.OnFormClosing(e);
                 return;
             }
-            if (!_exiting && e.CloseReason == CloseReason.UserClosing)
+            bool keepInTray = chkAuto.Checked || chkStart.Checked;
+            if (!_exiting && e.CloseReason == CloseReason.UserClosing && keepInTray)
             {
                 e.Cancel = true;
                 Hide();

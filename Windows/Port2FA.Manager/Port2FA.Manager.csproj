@@ -52,6 +52,7 @@
     <Compile Include="..\SharedLanguageMenu.cs">
       <Link>SharedLanguageMenu.cs</Link>
     </Compile>
+    <Compile Include="InstanceChannel.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="UiHelpers.cs" />
     <Compile Include="MainForm.cs">

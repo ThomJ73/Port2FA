@@ -16,6 +16,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Unit-Tests fehlgeschlagen' }
 
 Write-Host '== 2. WinForms-Designer-Check (STA) ==' -ForegroundColor Cyan
 $mgrDir = Join-Path $win "Port2FA.Manager\bin\$Configuration"
+$trayDir = Join-Path $win "Port2FA.ServerTray\bin\$Configuration"
 $cliDir = Join-Path $win "Port2FA.Client\bin\$Configuration"
 powershell -NoProfile -STA -Command @"
 `$ErrorActionPreference = 'Stop'
@@ -26,12 +27,15 @@ foreach (`$t in 'Port2FA.Manager.MainForm','Port2FA.Manager.LeasesTab','Port2FA.
     if (`$t -eq 'Port2FA.Manager.MainForm' -and `$o.Controls.Find('btnDonate', `$true).Count -ne 1) { throw 'btnDonate fehlt in MainForm' }
     `$o.Dispose()
 }
+[void][Reflection.Assembly]::LoadFrom('$trayDir\Port2FATray.exe')
+`$tray = New-Object 'Port2FA.ServerTray.TrayForm'
+`$tray.Dispose()
 [void][Reflection.Assembly]::LoadFrom('$cliDir\Port2FAClient.exe')
 foreach (`$t in 'Port2FA.Client.MainForm','Port2FA.Client.ImportDialog') {
     `$o = New-Object `$t
     `$o.Dispose()
 }
-Write-Host 'Alle 8 Forms/UserControls erfolgreich im Designer-Modus instanziiert.'
+Write-Host 'Alle 10 Forms/UserControls erfolgreich im Designer-Modus instanziiert.'
 "@
 if ($LASTEXITCODE -ne 0) { throw 'WinForms-Designer-Check fehlgeschlagen' }
 

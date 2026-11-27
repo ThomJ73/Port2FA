@@ -44,6 +44,9 @@ foreach ($f in 'Port2FAService.exe','Port2FAService.exe.config','Port2FA.Core.dl
 foreach ($f in 'Port2FAManager.exe','Port2FAManager.exe.config','Port2FA.Core.dll') {
     $p = Join-Path $win "Port2FA.Manager\bin\Release\$f"; if (Test-Path $p) { Copy-Item $p $srv -Force }
 }
+foreach ($f in 'Port2FATray.exe','Port2FATray.exe.config') {
+    $p = Join-Path $win "Port2FA.ServerTray\bin\Release\$f"; if (Test-Path $p) { Copy-Item $p $srv -Force }
+}
 foreach ($f in 'Port2FAClient.exe','Port2FAClient.exe.config','Port2FA.Core.dll') {
     $p = Join-Path $win "Port2FA.Client\bin\Release\$f"; if (Test-Path $p) { Copy-Item $p $cli }
 }

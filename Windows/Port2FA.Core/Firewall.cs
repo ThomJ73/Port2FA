@@ -18,6 +18,22 @@ namespace Port2FA.Core
         public string RemoteAddresses;
     }
 
+    public class FirewallRuleDetails
+    {
+        public string Name;
+        public string Description;
+        public string Grouping;
+        public bool Enabled;
+        public int Direction;
+        public int Action;
+        public int Protocol;
+        public string LocalPorts;
+        public string RemotePorts;
+        public string LocalAddresses;
+        public string RemoteAddresses;
+        public int Profiles;
+    }
+
     public class MemoryFirewall : IFirewallApplier
     {
         public readonly Dictionary<string, RuleState> Rules = new Dictionary<string, RuleState>(StringComparer.OrdinalIgnoreCase);
@@ -92,6 +108,32 @@ namespace Port2FA.Core
                     res.Add(n);
             }
             return res;
+        }
+
+        public FirewallRuleDetails GetRuleDetails(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return null;
+            dynamic rules = Policy().Rules;
+            dynamic r = null;
+            try { r = rules.Item(name); }
+            catch { return null; }
+            if (r == null) return null;
+
+            return new FirewallRuleDetails
+            {
+                Name = r.Name as string ?? name,
+                Description = r.Description as string ?? "",
+                Grouping = r.Grouping as string ?? "",
+                Enabled = (bool)r.Enabled,
+                Direction = (int)r.Direction,
+                Action = (int)r.Action,
+                Protocol = (int)r.Protocol,
+                LocalPorts = r.LocalPorts as string ?? "*",
+                RemotePorts = r.RemotePorts as string ?? "*",
+                LocalAddresses = r.LocalAddresses as string ?? "*",
+                RemoteAddresses = r.RemoteAddresses as string ?? "*",
+                Profiles = (int)r.Profiles
+            };
         }
 
         /// <summary>
