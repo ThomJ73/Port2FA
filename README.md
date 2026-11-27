@@ -1,6 +1,36 @@
-# Port2FA v2 – Torwächter für Windows-Server
+# Port2FA v2 – Torwächter für Windows- & Linux-Server
 
-Port2FA hält beliebige Ports (RDP, Web, Datenbank …) per **Windows-Firewall geschlossen**. Nur Clients, die sich mit einem einzigen authentifizierten UDP-Paket anmelden („Anklopfen"), werden mit ihrer aktuellen IP freigeschaltet. Das ist ein eigener zweiter Faktor vor dem eigentlichen Login (RDP-Passwort, Web-Login, API-Key …).
+[![Projektvorstellung](https://img.shields.io/badge/Projektvorstellung-Live%20ansehen-0284c7?style=for-the-badge&logo=githubpages&logoColor=white)](https://thomj73.github.io/Port2FA/)
+[![GitHub Releases](https://img.shields.io/github/v/release/ThomJ73/Port2FA?style=for-the-badge&label=Downloads&color=7c3aed)](https://github.com/ThomJ73/Port2FA/releases)
+[![Open Source](https://img.shields.io/badge/Open%20Source-Pay--what--you--want-10b981?style=for-the-badge)](LICENSE.txt)
+
+> **Projektvorstellung mit Architektur, Funktionsprinzip & Plattform-Übersicht:**
+> **[thomj73.github.io/Port2FA](https://thomj73.github.io/Port2FA/)**
+
+Port2FA hält beliebige Ports (RDP, Web, Datenbank …) per **Firewall geschlossen**. Nur Clients, die sich mit einem einzigen authentifizierten UDP-Paket anmelden („Anklopfen“), werden mit ihrer aktuellen IP freigeschaltet. Das ist ein eigener zweiter Faktor vor dem eigentlichen Login (RDP-Passwort, Web-Login, API-Key …).
+
+## Architektur & Oberflächen
+
+![Port2FA Architekturdiagramm](docs/images/port2fa-architektur2.svg)
+
+**So funktioniert es:**
+Am Firmennetz-Router (`62.10.17.62 / firma-x.ch`) sind der **2FA-Service-Port (60000)** sowie der **geschützte Ziel-Port (z. B. RDP 3389)** an das Windows-System weitergeleitet.
+Meldet sich der Port2FA-Client (Schlüssel für `firma-x.ch`) über Port 60000 an, trägt der 2FA-Service die **öffentliche IP des Client-Routers** (`203.1.113.5`) automatisch in die Windows-Firewall für den `managed Port 3389` ein – erst dadurch kann sich `mstsc` über **RDP** verbinden. Alle anderen IPs bleiben ausgesperrt.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/manager-gui.png" alt="Port2FA Server Manager GUI" width="100%">
+      <br><strong>Port2FA Server Manager (Windows)</strong><br>
+      <sub>Geräte und Standorte für ausgewählte Ports erlauben – automatische IP-Whitelist direkt in der Firewall.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/client-gui.png" alt="Port2FA Client GUI" width="100%">
+      <br><strong>Port2FA Client (Windows &amp; macOS)</strong><br>
+      <sub>Beliebige Server verwalten, Schlüssel-Datei importieren und automatisch freischalten lassen.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Konzept
 
