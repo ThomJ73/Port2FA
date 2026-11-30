@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Port2FA v2 – Projektvorstellung</title>
 <meta name="description" content="Ein Torwächter-Service, der Ports wie RDP nur für authentifizierte Clients per verschlüsseltem 62-Byte-UDP-Paket (HMAC-SHA256 + Key-Rotation) öffnet. Open Source für Windows, Linux &amp; macOS.">
-<link rel="canonical" href="https://thomj73.github.io/Port2FA/">
+<link rel="canonical" href="https://thomj73.github.io/Port2FA/de.html">
+<link rel="alternate" hreflang="en" href="https://thomj73.github.io/Port2FA/">
+<link rel="alternate" hreflang="de" href="https://thomj73.github.io/Port2FA/de.html">
+<link rel="alternate" hreflang="x-default" href="https://thomj73.github.io/Port2FA/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:site_name" content="Port2FA v2">
-<meta property="og:url" content="https://thomj73.github.io/Port2FA/">
+<meta property="og:url" content="https://thomj73.github.io/Port2FA/de.html">
 <meta property="og:title" content="Port2FA v2 – Torwächter &amp; Single-Packet Authorization für On-Premises-Server">
 <meta property="og:description" content="Geschützte Ports (RDP, Web, B2B) bleiben dicht: Erst nach authentifiziertem 62-Byte-UDP-Klopfen schaltet der Service die Client-IP in der Firewall frei. Open Source für Windows, Linux &amp; macOS.">
 <meta property="og:image" content="https://thomj73.github.io/Port2FA/images/social-preview.png">
@@ -38,7 +42,16 @@
     line-height:1.55;
     -webkit-print-color-adjust:exact; print-color-adjust:exact;
   }
-  .wrap{max-width:1080px;margin:0 auto;padding:48px 28px 64px}
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 28px 64px}
+
+  /* Language Switcher */
+  .lang-bar{display:flex;justify-content:flex-end;margin-bottom:18px}
+  .lang-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;
+               background:rgba(255,255,255,.06);border:1px solid var(--line)}
+  .lang-switch a,.lang-switch span{padding:5px 13px;border-radius:999px;font-size:13px;font-weight:700;
+                                   letter-spacing:.05em;text-decoration:none;color:var(--muted);transition:.15s}
+  .lang-switch a:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .lang-switch .active{background:linear-gradient(90deg,#0284c7,#7c3aed);color:#fff}
 
   /* Hero */
   .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;
@@ -151,6 +164,13 @@
 </head>
 <body>
 <div class="wrap">
+
+  <nav class="lang-bar" aria-label="Sprache">
+    <div class="lang-switch">
+      <a href="index.html" hreflang="en" lang="en">EN</a>
+      <span class="active" aria-current="page">DE</span>
+    </div>
+  </nav>
 
   <header class="hero">
     <div>
@@ -349,7 +369,7 @@
 
   <footer>
     <span>Port2FA v2 &bull; Nutzung auf eigene Verantwortung (siehe LICENSE.txt)</span>
-    <span><a href="https://github.com/ThomJ73/Port2FA" target="_blank" rel="noopener">github.com/ThomJ73/Port2FA</a></span>
+    <span><a href="index.html" hreflang="en" lang="en">English Version</a> &bull; <a href="https://github.com/ThomJ73/Port2FA" target="_blank" rel="noopener">github.com/ThomJ73/Port2FA</a></span>
   </footer>
 
 </div>

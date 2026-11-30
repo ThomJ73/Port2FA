@@ -1,25 +1,29 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Port2FA v2 – Projektvorstellung</title>
-<meta name="description" content="Ein Torwächter-Service, der Ports wie RDP nur für authentifizierte Clients per verschlüsseltem 62-Byte-UDP-Paket (HMAC-SHA256 + Key-Rotation) öffnet. Open Source für Windows, Linux &amp; macOS.">
+<title>Port2FA v2 – Project Overview</title>
+<meta name="description" content="A gatekeeper service that keeps sensitive ports like RDP closed and opens them only for authenticated clients via an encrypted 62-byte UDP packet (HMAC-SHA256 + key rotation). Open source for Windows, Linux &amp; macOS.">
 <link rel="canonical" href="https://thomj73.github.io/Port2FA/">
+<link rel="alternate" hreflang="en" href="https://thomj73.github.io/Port2FA/">
+<link rel="alternate" hreflang="de" href="https://thomj73.github.io/Port2FA/de.html">
+<link rel="alternate" hreflang="x-default" href="https://thomj73.github.io/Port2FA/">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="de_DE">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:site_name" content="Port2FA v2">
 <meta property="og:url" content="https://thomj73.github.io/Port2FA/">
-<meta property="og:title" content="Port2FA v2 – Torwächter &amp; Single-Packet Authorization für On-Premises-Server">
-<meta property="og:description" content="Geschützte Ports (RDP, Web, B2B) bleiben dicht: Erst nach authentifiziertem 62-Byte-UDP-Klopfen schaltet der Service die Client-IP in der Firewall frei. Open Source für Windows, Linux &amp; macOS.">
-<meta property="og:image" content="https://thomj73.github.io/Port2FA/images/social-preview.png">
+<meta property="og:title" content="Port2FA v2 – Gatekeeper &amp; Single-Packet Authorization for On-Premises Servers">
+<meta property="og:description" content="Protected ports (RDP, Web, B2B) stay locked down: only after an authenticated 62-byte UDP knock does the service allowlist the client IP in the firewall. Open source for Windows, Linux &amp; macOS.">
+<meta property="og:image" content="https://thomj73.github.io/Port2FA/images/social-preview-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Port2FA v2 – Torwächter-Service mit Server Manager und Client GUI">
+<meta property="og:image:alt" content="Port2FA v2 – Gatekeeper service with Server Manager and Client GUI">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Port2FA v2 – Torwächter &amp; Single-Packet Authorization">
-<meta name="twitter:description" content="Geschützte Ports bleiben per Firewall dicht – automatische IP-Freischaltung per HMAC-SHA256 &amp; Key-Rotation. Open Source.">
-<meta name="twitter:image" content="https://thomj73.github.io/Port2FA/images/social-preview.png">
+<meta name="twitter:title" content="Port2FA v2 – Gatekeeper &amp; Single-Packet Authorization">
+<meta name="twitter:description" content="Protected ports stay closed in the firewall – automatic IP allowlisting via HMAC-SHA256 &amp; key rotation. Open source.">
+<meta name="twitter:image" content="https://thomj73.github.io/Port2FA/images/social-preview-en.png">
 <style>
   :root{
     --navy:#070d24; --navy2:#0e1a45; --cyan:#38bdf8; --violet:#a78bfa;
@@ -38,7 +42,16 @@
     line-height:1.55;
     -webkit-print-color-adjust:exact; print-color-adjust:exact;
   }
-  .wrap{max-width:1080px;margin:0 auto;padding:48px 28px 64px}
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 28px 64px}
+
+  /* Language Switcher */
+  .lang-bar{display:flex;justify-content:flex-end;margin-bottom:18px}
+  .lang-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;
+               background:rgba(255,255,255,.06);border:1px solid var(--line)}
+  .lang-switch a,.lang-switch span{padding:5px 13px;border-radius:999px;font-size:13px;font-weight:700;
+                                   letter-spacing:.05em;text-decoration:none;color:var(--muted);transition:.15s}
+  .lang-switch a:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .lang-switch .active{background:linear-gradient(90deg,#0284c7,#7c3aed);color:#fff}
 
   /* Hero */
   .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;
@@ -152,14 +165,21 @@
 <body>
 <div class="wrap">
 
+  <nav class="lang-bar" aria-label="Language">
+    <div class="lang-switch">
+      <span class="active" aria-current="page">EN</span>
+      <a href="de.html" hreflang="de" lang="de">DE</a>
+    </div>
+  </nav>
+
   <header class="hero">
     <div>
-      <div class="kicker">Windows Server Security &bull; Single-Packet Authorization</div>
+      <div class="kicker">Windows &amp; Linux Server Security &bull; Single-Packet Authorization</div>
       <h1>Port2FA <em>v2</em></h1>
       <p class="lead">
-        Ein <strong>Torwächter-Service</strong>, der den Zugang auf spezifische Ports nur für autorisierte IPs öffnet.
-        Mit verschlüsselter Anfrage im Key-Chain-Verfahren wird vordefinierten Clients der Zugriff gewährt.
-        Freeware-App für verschiedene Clients &ndash; eine <strong>starke Zusatzabsicherung für On-Premises-Systeme</strong>.
+        A <strong>gatekeeper service</strong> that opens access to specific ports exclusively for authorized IPs.
+        Using an encrypted knock with automatic key rotation, predefined clients are granted firewall access.
+        Freeware &amp; open-source app across platforms &ndash; a <strong>strong extra layer of protection for on-premises systems</strong>.
       </p>
     </div>
     <div class="cta-top">
@@ -169,7 +189,7 @@
   </header>
 
   <section>
-    <h2><span>01</span> Oberflächen (GUI)</h2>
+    <h2><span>01</span> User Interfaces (GUI)</h2>
     <div class="shots">
       <figure>
         <div class="shot-frame">
@@ -177,7 +197,7 @@
         </div>
         <figcaption>
           <b>Port2FA Server Manager (Windows)</b>
-          Auf dem Server können einzelne Geräte/Standorte für ausgewählte Ports erlaubt werden. Eingetragen wird die öffentliche IP (des Routers) im Internet &ndash; es wird also eine IP-Whitelist geführt.
+          On the server, individual devices and locations can be authorized for selected ports. The client's public router IP is added automatically &ndash; maintaining a dynamic IP allowlist directly in the firewall.
         </figcaption>
       </figure>
       <figure>
@@ -186,85 +206,85 @@
         </div>
         <figcaption>
           <b>Port2FA Client (Windows &amp; macOS)</b>
-          Auf der Client-Seite können beliebige Server eingetragen werden, für die ein Zugriff benötigt wird. Mit einem einfachen Import der vom Manager generierten Schlüssel-Datei erhält man Zugriff.
+          On the client side, you can manage any number of servers you need access to. Simply import the key file generated by the Manager to unlock access.
         </figcaption>
       </figure>
     </div>
   </section>
 
   <section>
-    <h2><span>02</span> Architektur</h2>
+    <h2><span>02</span> Architecture</h2>
 
     <div class="diagram-card">
-      <div class="diagram-title">Beispiel für einen freigegebenen Terminalserver für einen Mitarbeiter im Homeoffice</div>
-      <img src="images/port2fa-architektur2.svg" alt="Architekturdiagramm: Windows-System mit Firewall und managed Port 3389, Firmennetz-Router mit Port-Weiterleitung (Port 60000 und Port 3389) und 62.10.17.62 / firma-x.ch, Internet, Client-Router mit 203.1.113.5, Client mit Server Liste (firma-x.ch:60000) und Bsp. RDP Desk">
+      <div class="diagram-title">Example: Protected Terminal Server (RDP) for a Remote / Home-Office Employee</div>
+      <img src="images/port2fa-architektur2-en.svg" alt="Architecture diagram: Windows server with firewall and managed Port 3389, company router with port forwarding (Port 60000 and Port 3389) and 62.10.17.62 / company-x.com, Internet, client router with 203.1.113.5, client with Server List (company-x.com:60000) and RDP client">
 
       <div class="diagram-caption">
-        <p><strong>So funktioniert es:</strong></p>
-        <p>Am Firmennetz-Router (<code>62.10.17.62 / firma-x.ch</code>) sind der <strong>2FA-Service-Port (60000)</strong> sowie der <strong>geschützte Ziel-Port (z.&nbsp;B. RDP 3389)</strong> an das Windows-System weitergeleitet.</p>
-        <p>Meldet sich der Port2FA-Client (Schlüssel für <code>firma-x.ch</code>) über Port&nbsp;60000 an, trägt der 2FA-Service die <strong>öffentliche IP des Client-Routers</strong> (<code>203.1.113.5</code>) automatisch in die Windows-Firewall für den <code>managed Port 3389</code> ein &ndash; erst dadurch kann sich <code>mstsc</code> über <strong>RDP</strong> verbinden. Alle anderen IPs bleiben ausgesperrt.</p>
+        <p><strong>How it works:</strong></p>
+        <p>On the company network router (<code>62.10.17.62 / company-x.com</code>), both the <strong>2FA service port (60000)</strong> and the <strong>protected target port (e.g., RDP 3389)</strong> are forwarded to the Windows server.</p>
+        <p>When the Port2FA client (with its key for <code>company-x.com</code>) authenticates via port&nbsp;60000, the 2FA service automatically adds the <strong>public IP of the client router</strong> (<code>203.1.113.5</code>) to the Windows Firewall rule for <code>managed Port 3389</code> &ndash; only then can <code>mstsc</code> connect over <strong>RDP</strong>. All other IPs remain completely blocked.</p>
       </div>
     </div>
   </section>
 
   <section>
-    <h2><span>03</span> Funktionsprinzip</h2>
+    <h2><span>03</span> How It Works</h2>
     <div class="flow">
       <div class="step">
         <div class="nr">1</div>
-        <h3>Ports bleiben dicht</h3>
-        <p>Der Windows-Dienst hält geschützte Ports (z.&nbsp;B. RDP oder Port 443) über eigene Firewall-Regeln (<code>!Port2FA_*</code>) geschlossen.</p>
+        <h3>Ports Stay Closed</h3>
+        <p>The service keeps protected ports (e.g., RDP 3389 or port 443) locked down by default using dedicated firewall rules (<code>!Port2FA_*</code>).</p>
       </div>
       <div class="step">
         <div class="nr">2</div>
-        <h3>Authentifiziertes Klopfen</h3>
-        <p>Der Client sendet ein einzelnes 62-Byte-UDP-Paket mit Lease-ID, Zeitstempel, Nonce und HMAC-SHA256. Ungültiges bleibt unbeantwortet.</p>
+        <h3>Authenticated Knock</h3>
+        <p>The client sends a single 62-byte UDP packet with lease ID, timestamp, nonce, and HMAC-SHA256. Invalid packets are silently dropped.</p>
       </div>
       <div class="step">
         <div class="nr">3</div>
-        <h3>IP-Freischaltung &amp; Key-Rotation</h3>
-        <p>Der Server schaltet die aktuelle Client-IP frei, sperrt sofort die alte IP und liefert ein neues 32-Byte-Geheimnis verschlüsselt zurück.</p>
+        <h3>IP Unlock &amp; Key Rotation</h3>
+        <p>The server allowlists the client's current IP, immediately revokes the previous IP, and returns a new encrypted 32-byte secret.</p>
       </div>
       <div class="step">
         <div class="nr">4</div>
-        <h3>Gültig bis IP-Wechsel</h3>
-        <p>Kein künstlicher Ablauf: Die Freischaltung gilt, bis sich die IP ändert. Der Client klopft bei Netzwerkwechsel oder im Intervall automatisch nach.</p>
+        <h3>Valid Until IP Changes</h3>
+        <p>No artificial timeout: access remains active until the IP changes. The client automatically re-knocks on network changes or on a schedule.</p>
       </div>
     </div>
   </section>
 
   <section>
-    <h2><span>04</span> Sicherheits-Highlights</h2>
+    <h2><span>04</span> Security Highlights</h2>
     <div class="grid3">
       <div class="card">
-        <h3>Unsichtbar &amp; Replay-sicher</h3>
-        <p>Stilles Verwerfen ungültiger Pakete (kein Port-Scan-Echo), Nonce-Speicher, Zeitfenster (&plusmn;120&nbsp;s) und Ratenbegrenzung pro Quell-IP.</p>
+        <h3>Stealthy &amp; Replay-Proof</h3>
+        <p>Silent drop of invalid packets (invisible to port scans), nonce cache, time window (&plusmn;120&nbsp;s), and per-source-IP rate limiting.</p>
       </div>
       <div class="card">
-        <h3>Ausfallsichere Schlüsselrotation</h3>
-        <p>32-Byte-Geheimnisse aus <code>RandomNumberGenerator</code>, DPAPI-/Keychain-geschützt. Geht eine Antwort verloren, bleibt der alte Schlüssel bis zur Bestätigung gültig.</p>
+        <h3>Fail-Safe Key Rotation</h3>
+        <p>32-byte secrets from <code>RandomNumberGenerator</code>, protected via DPAPI/Keychain. If a reply is lost in transit, the previous key stays valid until confirmed.</p>
       </div>
       <div class="card">
-        <h3>Firewall-Gegenprüfung</h3>
-        <p>Prüft aktive Windows-Firewall-Profile und warnt vor fremden Regeln, die geschützte Gate-Ports für alle Adressen offen halten.</p>
+        <h3>Firewall Cross-Check</h3>
+        <p>Audits active Windows Firewall profiles and warns about conflicting third-party rules that leave protected gate ports open to everyone.</p>
       </div>
     </div>
   </section>
 
   <section>
-    <h2><span>05</span> Technik-Highlights</h2>
+    <h2><span>05</span> Technical Highlights</h2>
     <div class="grid3">
       <div class="card">
-        <h3>Beliebige Ports &amp; B2B-Gates</h3>
-        <p>Mehrere benannte Gates (TCP/UDP, Einzelports oder Bereiche) mit eigener Firewall-Regel – z.&nbsp;B. getrennt für Admin-RDP und B2B-Partner auf Port 443.</p>
+        <h3>Any Ports &amp; B2B Gates</h3>
+        <p>Multiple named gates (TCP/UDP, single ports or ranges) with separate firewall rules &ndash; e.g., isolated gates for admin RDP and B2B partners on port 443.</p>
       </div>
       <div class="card">
-        <h3>Saubere MSI-Installation</h3>
-        <p>Fertige WiX-v5-Installer (<code>Port2FAServer.msi</code> &amp; <code>Port2FAClient.msi</code>) inkl. Windows-Dienst, Auto-Restart, <code>.p2fa</code>-Verknüpfung und Sprachwahl.</p>
+        <h3>Clean MSI Installers</h3>
+        <p>Ready-to-use WiX v5 installers (<code>Port2FAServer.msi</code> &amp; <code>Port2FAClient.msi</code>) including Windows service, auto-restart, <code>.p2fa</code> file association, and language selection.</p>
       </div>
       <div class="card">
-        <h3>Vollständig getestet</h3>
-        <p>104 automatisierte Unit- &amp; Integrationstests (Krypto-Vektoren, Replay, Flut, Firewall-Ausfall, Parallelität), Ende-zu-Ende-Test und CI/CD über GitHub Actions.</p>
+        <h3>Thoroughly Tested</h3>
+        <p>104 automated unit &amp; integration tests (crypto vectors, replay, flood, firewall failure, concurrency), end-to-end tests, and CI/CD via GitHub Actions.</p>
       </div>
     </div>
     <div class="platform-grid">
@@ -273,7 +293,7 @@
         <h3>Windows (Server &amp; PC)</h3>
         <div class="sub-chips">
           <span class="sub-chip">C# / .NET 4.8</span>
-          <span class="sub-chip">Windows-Firewall</span>
+          <span class="sub-chip">Windows Firewall</span>
           <span class="sub-chip">WiX v5 MSI</span>
           <span class="sub-chip a">EN &bull; DE &bull; FR &bull; ES &bull; IT</span>
         </div>
@@ -323,16 +343,16 @@
       </div>
     </div>
     <div class="proto-bar">
-      <span class="chip v">Gemeinsames Protokoll: UDP + HMAC-SHA256</span>
+      <span class="chip v">Shared Protocol: UDP + HMAC-SHA256</span>
     </div>
   </section>
 
   <section>
-    <h2><span>06</span> Modalitäten</h2>
+    <h2><span>06</span> Licensing &amp; Terms</h2>
     <div class="modalities">
-      Dieses Projekt wird als <strong>Open Source</strong> bereitgestellt &ndash; Sie können es frei nutzen, anpassen und erweitern.
-      Über eine Quellenangabe, eine Verlinkung oder eine freiwillige Honorierung meiner Idee nach eigenem Ermessen freue ich mich sehr.
-      <strong>Viel Spass mit der Software!</strong>
+      This project is provided as <strong>Open Source</strong> &ndash; you are free to use, customize, and extend it.
+      Attribution, a backlink, or a voluntary contribution at your own discretion is always greatly appreciated.
+      <strong>Enjoy using the software!</strong>
     </div>
   </section>
 
@@ -348,8 +368,8 @@
   </div>
 
   <footer>
-    <span>Port2FA v2 &bull; Nutzung auf eigene Verantwortung (siehe LICENSE.txt)</span>
-    <span><a href="https://github.com/ThomJ73/Port2FA" target="_blank" rel="noopener">github.com/ThomJ73/Port2FA</a></span>
+    <span>Port2FA v2 &bull; Use at your own risk (see LICENSE.txt)</span>
+    <span><a href="de.html" hreflang="de" lang="de">Deutsche Version</a> &bull; <a href="https://github.com/ThomJ73/Port2FA" target="_blank" rel="noopener">github.com/ThomJ73/Port2FA</a></span>
   </footer>
 
 </div>

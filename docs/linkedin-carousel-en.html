@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port2FA v2 – LinkedIn Carousel (EN)</title>
+<style>
+  @page { size: 1080px 1350px; margin: 0; }
+  :root{
+    --navy:#070d24; --navy2:#0e1a45; --cyan:#38bdf8; --violet:#a78bfa;
+    --green:#34d399; --amber:#fbbf24; --text:#e8edff; --muted:#9fb0e0;
+    --card:rgba(255,255,255,.065); --line:rgba(255,255,255,.15);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+    color:var(--text);
+    background:#040817;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+
+  .slide{
+    width:1080px;
+    height:1350px;
+    padding:68px 72px 58px;
+    background:
+      radial-gradient(760px 520px at 90% 4%,rgba(56,189,248,.18),transparent 62%),
+      radial-gradient(700px 520px at 8% 96%,rgba(167,139,250,.20),transparent 62%),
+      linear-gradient(160deg,var(--navy),var(--navy2));
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow:hidden;
+    page-break-after:always;
+    break-after:page;
+    margin:0 auto 28px;
+  }
+  .slide:last-child{page-break-after:auto;break-after:auto;margin-bottom:0}
+  @media print{
+    body{background:none}
+    .slide{margin:0}
+  }
+
+  .kicker{font-size:17px;letter-spacing:.19em;text-transform:uppercase;color:var(--cyan);font-weight:800}
+  h1{font-size:74px;line-height:1.05;font-weight:800;margin-top:16px;letter-spacing:-.025em}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet));
+        -webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:48px;line-height:1.12;font-weight:800;margin-top:12px;letter-spacing:-.02em}
+  h2 em{font-style:normal;color:var(--cyan)}
+  .lead{margin-top:22px;font-size:26px;line-height:1.5;color:var(--muted)}
+  .lead strong{color:#fff}
+
+  .chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .chip{padding:10px 20px;border-radius:999px;font-size:18px;font-weight:700;
+        background:rgba(255,255,255,.08);border:1px solid var(--line)}
+  .chip.c{border-color:rgba(56,189,248,.6);color:#bae6fd}
+  .chip.v{border-color:rgba(167,139,250,.6);color:#ddd6fe}
+  .chip.g{border-color:rgba(52,211,153,.6);color:#a7f3d0}
+  .chip.a{border-color:rgba(251,191,36,.6);color:#fde68a}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 30px}
+  .cover-diagram{margin-top:42px;background:var(--card);border:1px solid var(--line);border-radius:24px;
+                 padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.42)}
+  .cover-diagram img{display:block;width:100%;height:auto;border-radius:14px}
+  .cover-note{margin-top:18px;font-size:20px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .cover-note strong{color:#fff}
+
+  /* Slide 2: Architecture */
+  .arch-box{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px}
+  .arch-box .title{font-size:22px;font-weight:700;color:#fff;margin-bottom:16px}
+  .arch-box img{display:block;width:100%;height:auto;border-radius:14px}
+  .caption-list{margin-top:28px;display:flex;flex-direction:column;gap:18px}
+  .caption-item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--cyan);
+                border-radius:16px;padding:22px 26px;font-size:22px;line-height:1.5;color:var(--muted)}
+  .caption-item.v{border-left-color:var(--violet)}
+  .caption-item.g{border-left-color:var(--green)}
+  .caption-item strong{color:#fff}
+  .caption-item code{font-family:Consolas,"Cascadia Code",monospace;font-size:20px;color:#bae6fd;
+                     background:rgba(56,189,248,.12);padding:2px 8px;border-radius:6px}
+
+  /* Slide 3: 4 Steps */
+  .steps{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;
+        display:flex;flex-direction:column}
+  .step .nr{display:inline-flex;width:48px;height:48px;align-items:center;justify-content:center;
+            border-radius:14px;font-weight:800;font-size:24px;margin-bottom:18px;
+            background:linear-gradient(135deg,var(--cyan),var(--violet));color:#070d24}
+  .step h3{font-size:28px;color:#fff;margin-bottom:12px;line-height:1.2}
+  .step p{font-size:21px;line-height:1.5;color:var(--muted)}
+  .step code{font-family:Consolas,monospace;color:#bae6fd}
+  .banner{margin-top:26px;padding:22px 28px;border-radius:18px;font-size:21px;font-weight:700;
+          background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(167,139,250,.18));
+          border:1px solid rgba(56,189,248,.4);color:#e0f2fe;text-align:center}
+
+  /* Slide 4: GUIs */
+  .gui-stack{margin-top:26px;display:flex;flex-direction:column;gap:24px;flex:1}
+  .gui-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px;
+            display:flex;flex-direction:column;gap:16px}
+  .gui-frame{display:flex;align-items:center;justify-content:center}
+  .gui-frame img{display:block;max-width:100%;max-height:355px;width:auto;height:auto;
+                 border-radius:12px;border:1px solid rgba(255,255,255,.22);
+                 box-shadow:0 16px 36px rgba(0,0,0,.45)}
+  .gui-meta b{display:block;font-size:23px;color:#fff;margin-bottom:4px}
+  .gui-meta span{font-size:19px;color:var(--muted);line-height:1.4;display:block}
+
+  /* Slide 5: Security & Platforms */
+  .sec-grid{margin-top:28px;display:flex;flex-direction:column;gap:16px}
+  .sec-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 26px}
+  .sec-card h3{font-size:23px;color:#fff;margin-bottom:6px}
+  .sec-card p{font-size:19px;color:var(--muted);line-height:1.45}
+  .plat-title{margin-top:28px;font-size:16px;letter-spacing:.12em;text-transform:uppercase;
+              color:var(--cyan);font-weight:800;white-space:nowrap}
+  .plat-grid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .p-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px;
+          border-top:3px solid var(--cyan)}
+  .p-card.client{border-top-color:var(--green)}
+  .p-card.wide{grid-column:1 / -1}
+  .p-role{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--cyan)}
+  .p-card.client .p-role{color:var(--green)}
+  .p-card h4{font-size:22px;color:#fff;margin:4px 0 8px}
+  .p-tags{font-size:16px;color:var(--muted)}
+
+  /* Slide 6: CTA */
+  .modalities{margin-top:36px;padding:30px 34px;border-radius:22px;
+              background:linear-gradient(90deg,rgba(16,185,129,.2),rgba(52,211,153,.1));
+              border:1px solid rgba(52,211,153,.48);font-size:24px;color:#d1fae5;line-height:1.55}
+  .modalities strong{color:#fff}
+  .cta-list{margin-top:32px;display:flex;flex-direction:column;gap:18px}
+  .cta-item{display:flex;align-items:center;justify-content:space-between;gap:20px;
+            padding:26px 30px;border-radius:20px;text-decoration:none;
+            background:var(--card);border:1px solid var(--line);color:#fff}
+  .cta-item.primary{background:linear-gradient(90deg,rgba(2,132,199,.45),rgba(124,58,237,.42));
+                    border-color:rgba(56,189,248,.55)}
+  .cta-item .lbl{font-size:17px;color:var(--muted);font-weight:600;margin-bottom:4px}
+  .cta-item .val{font-size:26px;font-weight:800;color:#fff}
+  .cta-item .pill{padding:10px 18px;border-radius:12px;background:rgba(255,255,255,.12);
+                  font-size:18px;font-weight:700;color:#bae6fd;white-space:nowrap}
+  .pwyw{margin-top:30px;padding:24px 30px;border-radius:20px;
+        background:linear-gradient(90deg,rgba(2,132,199,.22),rgba(124,58,237,.2));
+        border:1px solid var(--line)}
+  .pwyw h3{font-size:24px;color:#fff;margin-bottom:6px}
+  .pwyw p{font-size:20px;color:var(--muted);line-height:1.45}
+
+  .foot{
+    margin-top:auto;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:18px;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .foot .accent{color:var(--cyan);font-weight:800}
+</style>
+</head>
+<body>
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide">
+    <div class="kicker">Open Source &bull; Single-Packet Authorization</div>
+    <h1>Port2FA <em>v2</em><br>Server Gatekeeper</h1>
+    <p class="lead">
+      Exposed RDP or admin ports are an unnecessary attack surface.
+      <strong>Port2FA</strong> keeps ports locked down in the firewall and opens them only after
+      an encrypted <strong>62-byte UDP knock</strong> for the authorized client IP.
+    </p>
+    <div class="chips">
+      <span class="chip c">Windows &amp; Linux Server</span>
+      <span class="chip g">Windows, macOS &amp; CLI</span>
+      <span class="chip v">HMAC-SHA256 + Key Rotation</span>
+      <span class="chip a">Freeware &bull; Pay-what-you-want</span>
+    </div>
+    <div class="cover-diagram">
+      <img src="images/port2fa-architektur2-en.svg" alt="Port2FA Architecture Diagram">
+      <div class="cover-note">
+        <span>Second factor <strong>before</strong> the actual login</span>
+        <span style="color:#38bdf8;font-weight:700">104 automated tests</span>
+      </div>
+    </div>
+    <div class="foot">
+      <span>github.com/ThomJ73/Port2FA</span>
+      <span class="accent">Swipe for details &rarr; &nbsp; 01 / 06</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: ARCHITECTURE -->
+  <section class="slide">
+    <div class="kicker">01 &bull; Architecture</div>
+    <h2>Example: Terminal Server for <em>Remote Work</em></h2>
+    <div class="arch-box">
+      <div class="title">Protected RDP Access (Port 3389) via 2FA Service (Port 60000)</div>
+      <img src="images/port2fa-architektur2-en.svg" alt="Architecture Diagram">
+    </div>
+    <div class="caption-list">
+      <div class="caption-item">
+        <strong>1. Port Forwarding on the Company Router</strong><br>
+        On the router (<code>62.10.17.62 / company-x.com</code>), both the <strong>2FA service port (60000)</strong> and the <strong>protected target port (e.g., RDP 3389)</strong> are forwarded.
+      </div>
+      <div class="caption-item v">
+        <strong>2. Automatic IP Allowlisting</strong><br>
+        When the Port2FA client authenticates on port 60000, the service automatically adds the <strong>client router's public IP</strong> (<code>203.1.113.5</code>) to the Windows Firewall for <code>managed Port 3389</code>.
+      </div>
+      <div class="caption-item g">
+        <strong>3. Connect Securely &ndash; Everything Else Stays Closed</strong><br>
+        Only then can <code>mstsc</code> connect via <strong>RDP</strong>. All other IPs remain completely blocked.
+      </div>
+    </div>
+    <div class="foot">
+      <span>Port2FA v2 &bull; Architecture</span>
+      <span class="accent">02 / 06</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: HOW IT WORKS -->
+  <section class="slide">
+    <div class="kicker">02 &bull; How It Works</div>
+    <h2>4 Steps to an <em>Invisible</em> Port</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="nr">1</div>
+        <h3>Ports Stay Closed</h3>
+        <p>The service keeps protected ports (e.g., RDP 3389 or 443) locked down by default with dedicated firewall rules (<code>!Port2FA_*</code>).</p>
+      </div>
+      <div class="step">
+        <div class="nr">2</div>
+        <h3>Authenticated Knock</h3>
+        <p>The client sends a single 62-byte UDP packet with lease ID, timestamp, nonce, and HMAC-SHA256. Invalid packets get zero response.</p>
+      </div>
+      <div class="step">
+        <div class="nr">3</div>
+        <h3>IP Unlock &amp; Key Rotation</h3>
+        <p>The server allowlists the client's current IP, revokes the old IP immediately, and returns a new encrypted 32-byte secret.</p>
+      </div>
+      <div class="step">
+        <div class="nr">4</div>
+        <h3>Valid Until IP Changes</h3>
+        <p>No artificial expiration: access stays valid until the IP changes. The client re-knocks automatically on network changes or intervals.</p>
+      </div>
+    </div>
+    <div class="banner">
+      Silent drop of invalid packets &ndash; no port-scan echo, no brute-force target.
+    </div>
+    <div class="foot">
+      <span>Port2FA v2 &bull; How It Works</span>
+      <span class="accent">03 / 06</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: GUIS -->
+  <section class="slide">
+    <div class="kicker">03 &bull; User Interfaces (GUI)</div>
+    <h2>Ready-to-Use Desktop Apps for <em>Server &amp; Client</em></h2>
+    <div class="gui-stack">
+      <div class="gui-card">
+        <div class="gui-frame">
+          <img src="images/manager-gui.png" alt="Port2FA Server Manager GUI">
+        </div>
+        <div class="gui-meta">
+          <b>Port2FA Server Manager (Windows)</b>
+          <span>Authorize devices and locations for selected ports, monitor live status, and generate key files &ndash; with zero restarts.</span>
+        </div>
+      </div>
+      <div class="gui-card">
+        <div class="gui-frame">
+          <img src="images/client-gui.png" alt="Port2FA Client GUI">
+        </div>
+        <div class="gui-meta">
+          <b>Port2FA Client (Windows &amp; macOS)</b>
+          <span>Manage any number of servers, import the generated <code>.p2fa</code> key file, and stay unlocked automatically in the background.</span>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Port2FA v2 &bull; User Interfaces</span>
+      <span class="accent">04 / 06</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: SECURITY & PLATFORMS -->
+  <section class="slide">
+    <div class="kicker">04 &bull; Security &amp; Platforms</div>
+    <h2>Built for <em>On-Premises</em> &amp; B2B</h2>
+    <div class="sec-grid">
+      <div class="sec-card">
+        <h3>Replay-Proof &amp; Fail-Safe Key Rotation</h3>
+        <p>Nonce cache, time window (&plusmn;120&nbsp;s), per-source-IP rate limiting, plus DPAPI-/Keychain-protected 32-byte secrets.</p>
+      </div>
+      <div class="sec-card">
+        <h3>Firewall Cross-Check &amp; Clean Installers</h3>
+        <p>Warns about conflicting open rules, ships with WiX v5 MSIs (Windows) plus <code>.deb</code> packages &amp; systemd (Linux), and 5 UI languages (EN/DE/FR/ES/IT).</p>
+      </div>
+    </div>
+    <div class="plat-title">Supported Platforms &bull; Shared UDP + HMAC-SHA256 Protocol</div>
+    <div class="plat-grid">
+      <div class="p-card">
+        <div class="p-role">Server</div>
+        <h4>Windows Server &amp; PC</h4>
+        <div class="p-tags">C# / .NET 4.8 &bull; Windows Firewall &bull; WiX v5 MSI</div>
+      </div>
+      <div class="p-card">
+        <div class="p-role">Server</div>
+        <h4>Linux Server (CLI)</h4>
+        <div class="p-tags">Python 3 &bull; nftables &bull; systemd &bull; .deb &amp; tar.gz</div>
+      </div>
+      <div class="p-card client">
+        <div class="p-role">Client</div>
+        <h4>Windows Client</h4>
+        <div class="p-tags">GUI &amp; CLI &bull; Tray App &bull; WiX v5 MSI</div>
+      </div>
+      <div class="p-card client">
+        <div class="p-role">Client</div>
+        <h4>macOS Client</h4>
+        <div class="p-tags">Swift / AppKit GUI &bull; Keychain &bull; Menu-Bar Tray</div>
+      </div>
+      <div class="p-card client wide">
+        <div class="p-role">Client</div>
+        <h4>Linux / B2B Client</h4>
+        <div class="p-tags">Python 3 CLI (standard library only) &bull; ideal for Cron / systemd &amp; B2B servers</div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Port2FA v2 &bull; Security &amp; Platforms</span>
+      <span class="accent">05 / 06</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: OPEN SOURCE & CTA -->
+  <section class="slide">
+    <div class="kicker">05 &bull; Open Source &amp; Download</div>
+    <h2>Try It Now &ndash; <em>Free to Use</em></h2>
+    <div class="modalities">
+      This project is released as <strong>Open Source</strong> &ndash; feel free to use, customize, and extend it.
+      Attribution, a backlink, or a voluntary contribution at your own discretion is always appreciated.
+      <strong>Enjoy the software!</strong>
+    </div>
+    <div class="cta-list">
+      <a class="cta-item primary" href="https://thomj73.github.io/Port2FA/">
+        <div>
+          <div class="lbl">Interactive Project Overview (EN / DE)</div>
+          <div class="val">thomj73.github.io/Port2FA</div>
+        </div>
+        <span class="pill">Live Page</span>
+      </a>
+      <a class="cta-item" href="https://github.com/ThomJ73/Port2FA">
+        <div>
+          <div class="lbl">Source Code &amp; Documentation</div>
+          <div class="val">github.com/ThomJ73/Port2FA</div>
+        </div>
+        <span class="pill">GitHub Repo</span>
+      </a>
+      <a class="cta-item" href="https://github.com/ThomJ73/Port2FA/releases">
+        <div>
+          <div class="lbl">Ready-to-Use MSI &amp; Linux Packages</div>
+          <div class="val">github.com/ThomJ73/Port2FA/releases</div>
+        </div>
+        <span class="pill">Downloads</span>
+      </a>
+    </div>
+    <div class="pwyw">
+      <h3>Pay-what-you-want &amp; Open Source</h3>
+      <p>If Port2FA makes your server more secure, feel free to support my work via <strong>paypal.me/thomj73</strong> or <strong>github.com/sponsors/ThomJ73</strong>.</p>
+    </div>
+    <div class="foot">
+      <span>Port2FA v2 &bull; Use at your own risk</span>
+      <span class="accent">06 / 06</span>
+    </div>
+  </section>
+
+</body>
+</html>
